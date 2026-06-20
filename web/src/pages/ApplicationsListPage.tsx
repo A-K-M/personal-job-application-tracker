@@ -22,7 +22,7 @@ const SORT_OPTIONS = [
 ];
 
 const controlClass =
-  'rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
+  'rounded-sm border border-hairline bg-white/5 px-3 py-2 text-sm text-fg-1 focus:border-neon-blue focus:outline-none';
 
 export function ApplicationsListPage() {
   const [apps, setApps] = useState<Application[]>([]);
@@ -46,12 +46,9 @@ export function ApplicationsListPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Applications</h1>
-        <Link
-          to="/applications/new"
-          className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Add Application
+        <h1 className="text-2xl font-bold text-fg-1">Applications</h1>
+        <Link to="/applications/new" className="btn-primary">
+          + Add Application
         </Link>
       </div>
 
@@ -61,13 +58,13 @@ export function ApplicationsListPage() {
           placeholder="Search company, title, location, contact, notes…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className={`${controlClass} min-w-64 flex-1`}
+          className={`${controlClass} min-w-64 flex-1 placeholder:text-fg-4`}
           aria-label="Search"
         />
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className={controlClass}
+          className={`${controlClass} [&>option]:bg-surface`}
           aria-label="Filter by status"
         >
           <option value="">All statuses</option>
@@ -80,7 +77,7 @@ export function ApplicationsListPage() {
         <select
           value={workType}
           onChange={(e) => setWorkType(e.target.value)}
-          className={controlClass}
+          className={`${controlClass} [&>option]:bg-surface`}
           aria-label="Filter by work type"
         >
           <option value="">All work types</option>
@@ -93,7 +90,7 @@ export function ApplicationsListPage() {
         <select
           value={employmentType}
           onChange={(e) => setEmploymentType(e.target.value)}
-          className={controlClass}
+          className={`${controlClass} [&>option]:bg-surface`}
           aria-label="Filter by employment type"
         >
           <option value="">All employment types</option>
@@ -106,7 +103,7 @@ export function ApplicationsListPage() {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className={controlClass}
+          className={`${controlClass} [&>option]:bg-surface`}
           aria-label="Sort by"
         >
           {SORT_OPTIONS.map((o) => (
@@ -117,25 +114,28 @@ export function ApplicationsListPage() {
         </select>
       </div>
 
-      {loading && <p className="text-gray-500">Loading…</p>}
+      {loading && <p className="text-fg-3">Loading…</p>}
 
       {error && (
-        <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="card border-alert/40 p-4 text-sm text-alert">{error}</p>
       )}
 
       {!loading && !error && apps.length === 0 && (
-        <div className="rounded border border-dashed border-gray-300 p-10 text-center">
-          <p className="text-gray-600">No applications match.</p>
-          <Link to="/applications/new" className="text-blue-600 hover:underline">
+        <div className="card border-dashed p-10 text-center">
+          <p className="text-fg-3">No applications match.</p>
+          <Link
+            to="/applications/new"
+            className="text-neon-blue hover:underline"
+          >
             Add an application
           </Link>
         </div>
       )}
 
       {!loading && !error && apps.length > 0 && (
-        <div className="overflow-x-auto rounded border border-gray-200">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <div className="card overflow-x-auto">
+          <table className="min-w-full divide-y divide-hairline text-sm">
+            <thead className="text-left font-mono text-[11px] uppercase tracking-wide text-fg-3">
               <tr>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Job title</th>
@@ -146,26 +146,26 @@ export function ApplicationsListPage() {
                 <th className="px-4 py-3">Salary</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 bg-white">
+            <tbody className="divide-y divide-hairline">
               {apps.map((app) => (
-                <tr key={app.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">
+                <tr key={app.id} className="hover:bg-white/[0.03]">
+                  <td className="px-4 py-3 font-medium text-fg-1">
                     <Link
                       to={`/applications/${app.id}`}
-                      className="hover:text-blue-600"
+                      className="hover:text-neon-blue"
                     >
                       {app.companyName}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{app.jobTitle}</td>
-                  <td className="px-4 py-3 text-gray-700">{app.location ?? '—'}</td>
+                  <td className="px-4 py-3 text-fg-2">{app.jobTitle}</td>
+                  <td className="px-4 py-3 text-fg-2">{app.location ?? '—'}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={app.status} />
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td className="px-4 py-3 text-fg-2">
                     {formatDate(app.appliedDate)}
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td className="px-4 py-3 text-fg-2">
                     <div className="flex items-center gap-2">
                       {formatDate(app.followUpDate)}
                       {app.followUpStatus && (
@@ -173,7 +173,7 @@ export function ApplicationsListPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{formatSalary(app)}</td>
+                  <td className="px-4 py-3 text-fg-2">{formatSalary(app)}</td>
                 </tr>
               ))}
             </tbody>

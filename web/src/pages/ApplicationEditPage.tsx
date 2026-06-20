@@ -40,19 +40,19 @@ export function ApplicationEditPage() {
     }
   }
 
-  if (loading) return <p className="text-gray-500">Loading…</p>;
+  if (loading) return <p className="text-fg-3">Loading…</p>;
   if (!app)
     return (
-      <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">
+      <p className="card border-alert/40 p-4 text-sm text-alert">
         {error ?? 'Application not found.'}
       </p>
     );
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 text-2xl font-bold text-gray-900">Edit Application</h1>
+      <h1 className="mb-6 text-2xl font-bold text-fg-1">Edit Application</h1>
       {error && (
-        <p className="mb-4 rounded bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="mb-4 card border-alert/40 p-4 text-sm text-alert">
           {error}
         </p>
       )}

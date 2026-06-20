@@ -26,8 +26,8 @@ const TEXT_FIELDS = [
 ] as const;
 
 const inputClass =
-  'w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
-const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
+  'w-full rounded-sm border border-hairline bg-white/5 px-3 py-2 text-sm text-fg-1 placeholder:text-fg-4 focus:border-neon-blue focus:outline-none [&>option]:bg-surface';
+const labelClass = 'block text-sm font-medium text-fg-2 mb-1';
 
 function toDateInput(value?: string | null): string {
   if (!value) return '';
@@ -123,7 +123,7 @@ export function ApplicationForm({
             onChange={(e) => set('companyName', e.target.value)}
           />
           {fieldError('companyName') && (
-            <p className="mt-1 text-sm text-red-600">{fieldError('companyName')}</p>
+            <p className="mt-1 text-sm text-alert">{fieldError('companyName')}</p>
           )}
         </div>
 
@@ -138,7 +138,7 @@ export function ApplicationForm({
             onChange={(e) => set('jobTitle', e.target.value)}
           />
           {fieldError('jobTitle') && (
-            <p className="mt-1 text-sm text-red-600">{fieldError('jobTitle')}</p>
+            <p className="mt-1 text-sm text-alert">{fieldError('jobTitle')}</p>
           )}
         </div>
 
@@ -235,7 +235,7 @@ export function ApplicationForm({
             onChange={(e) => set('salaryMax', e.target.value)}
           />
           {fieldError('salaryMax') && (
-            <p className="mt-1 text-sm text-red-600">{fieldError('salaryMax')}</p>
+            <p className="mt-1 text-sm text-alert">{fieldError('salaryMax')}</p>
           )}
         </div>
 
@@ -262,7 +262,7 @@ export function ApplicationForm({
             onChange={(e) => set('jobUrl', e.target.value)}
           />
           {fieldError('jobUrl') && (
-            <p className="mt-1 text-sm text-red-600">{fieldError('jobUrl')}</p>
+            <p className="mt-1 text-sm text-alert">{fieldError('jobUrl')}</p>
           )}
         </div>
 
@@ -315,7 +315,7 @@ export function ApplicationForm({
             onChange={(e) => set('contactEmail', e.target.value)}
           />
           {fieldError('contactEmail') && (
-            <p className="mt-1 text-sm text-red-600">{fieldError('contactEmail')}</p>
+            <p className="mt-1 text-sm text-alert">{fieldError('contactEmail')}</p>
           )}
         </div>
 
@@ -358,18 +358,11 @@ export function ApplicationForm({
       </div>
 
       <div className="flex gap-3">
-        <button
-          type="submit"
-          className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
+        <button type="submit" className="btn-primary">
           {submitLabel}
         </button>
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
+          <button type="button" onClick={onCancel} className="btn-ghost">
             Cancel
           </button>
         )}

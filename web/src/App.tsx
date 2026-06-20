@@ -7,17 +7,17 @@ import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  isActive ? 'text-gray-900 font-medium' : 'text-gray-600 hover:text-gray-900';
+  isActive ? 'text-fg-1 font-medium' : 'text-fg-3 hover:text-fg-1 transition-colors';
 
 export function App() {
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
+    <div className="min-h-screen">
+      <header className="glass sticky top-0 z-10 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-4">
-          <Link to="/dashboard" className="text-lg font-bold">
+          <Link to="/dashboard" className="brand text-lg font-bold">
             Job Tracker
           </Link>
-          <nav className="flex gap-4 text-sm">
+          <nav className="flex gap-5 text-sm">
             <NavLink to="/dashboard" className={navClass}>
               Dashboard
             </NavLink>
@@ -25,6 +25,9 @@ export function App() {
               Applications
             </NavLink>
           </nav>
+          <Link to="/applications/new" className="btn-primary ml-auto">
+            + Add Application
+          </Link>
         </div>
       </header>
 
@@ -43,7 +46,7 @@ export function App() {
         </Routes>
       </main>
 
-      <footer className="mx-auto max-w-5xl px-6 py-8 text-center text-xs text-gray-400">
+      <footer className="mx-auto max-w-5xl px-6 py-8 text-center text-xs text-fg-4">
         Personal Job Application Tracker
       </footer>
     </div>

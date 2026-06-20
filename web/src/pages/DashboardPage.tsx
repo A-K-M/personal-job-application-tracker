@@ -5,43 +5,87 @@ import { StatusBadge } from '../components/StatusBadge';
 import { formatDate } from '../lib/format';
 import type { Application, Dashboard } from '../lib/types';
 
-function Card({ label, value }: { label: string; value: number }) {
+interface StatCardProps {
+  label: string;
+  value: number;
+  color: string;
+  gradient: string;
+  alert?: boolean;
+}
+
+function StatCard({ label, value, color, gradient, alert }: StatCardProps) {
   return (
-    <div className="rounded border border-gray-200 bg-white p-4">
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
-      <p className="text-sm text-gray-500">{label}</p>
+    <div
+      className={`card relative overflow-hidden p-4 ${alert && value > 0 ? 'border-alert/40' : ''}`}
+    >
+      <div className={`absolute inset-x-0 top-0 h-[3px] ${gradient}`} />
+      <p className="font-mono text-[11px] uppercase tracking-wide text-fg-3">
+        {label}
+      </p>
+      <p className={`mt-1 text-3xl font-bold ${color}`}>{value}</p>
     </div>
   );
 }
 
-function FollowUpList({
-  title,
-  items,
-  empty,
-}: {
+function daysOverdue(date?: string | null): number {
+  if (!date) return 0;
+  const ms = Date.now() - new Date(date).getTime();
+  return Math.max(0, Math.floor(ms / 86_400_000));
+}
+
+interface SectionProps {
   title: string;
+  accent: string;
   items: Application[];
   empty: string;
-}) {
+  showDot?: boolean;
+  showOverdue?: boolean;
+}
+
+function FollowUpSection({
+  title,
+  accent,
+  items,
+  empty,
+  showDot,
+  showOverdue,
+}: SectionProps) {
   return (
-    <div className="rounded border border-gray-200 bg-white p-4">
-      <h3 className="mb-2 font-semibold text-gray-900">{title}</h3>
+    <div className="card p-4">
+      <div className="mb-3 flex items-center gap-2">
+        {showDot && (
+          <span className={`pulse-dot h-2 w-2 rounded-full ${accent}`} />
+        )}
+        <h3 className="font-semibold text-fg-1">{title}</h3>
+        <span className="ml-auto font-mono text-xs text-fg-4">
+          {items.length}
+        </span>
+      </div>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-400">{empty}</p>
+        <p className="text-sm text-fg-4">{empty}</p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul className="space-y-2">
           {items.map((a) => (
-            <li key={a.id} className="py-2 text-sm">
+            <li
+              key={a.id}
+              className="rounded-sm border-l-[3px] bg-white/[0.03] p-3"
+              style={{ borderColor: 'currentColor' }}
+            >
               <Link
                 to={`/applications/${a.id}`}
-                className="font-medium text-gray-900 hover:text-blue-600"
+                className="text-sm font-semibold text-fg-1 hover:text-neon-blue"
               >
                 {a.companyName}
               </Link>
-              <span className="text-gray-500"> — {a.jobTitle}</span>
-              <span className="block text-xs text-gray-400">
+              <span className="text-sm text-fg-3"> — {a.jobTitle}</span>
+              <div className="mt-0.5 text-xs text-fg-4">
                 {formatDate(a.followUpDate)}
-              </span>
+                {showOverdue && daysOverdue(a.followUpDate) > 0 && (
+                  <span className="ml-2 text-alert">
+                    {daysOverdue(a.followUpDate)} days overdue
+                  </span>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -62,9 +106,11 @@ export function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p className="text-gray-500">Loading…</p>;
+  if (loading) return <p className="text-fg-3">Loading…</p>;
   if (error)
-    return <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>;
+    return (
+      <p className="card border-alert/40 p-4 text-sm text-alert">{error}</p>
+    );
   if (!data) return null;
 
   const { totals, followUps, recent } = data;
@@ -74,66 +120,104 @@ export function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <Link
-          to="/applications/new"
-          className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Add Application
-        </Link>
-      </div>
+      <h1 className="mb-6 text-2xl font-bold text-fg-1">Dashboard</h1>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <Card label="Total" value={totals.total} />
-        <Card label="Applied" value={totals.byStatus.APPLIED ?? 0} />
-        <Card label="Interviewing" value={interviewing} />
-        <Card label="Offers" value={totals.byStatus.OFFER ?? 0} />
-        <Card label="Need follow-up" value={totals.needFollowUp} />
-        <Card label="Overdue" value={totals.overdue} />
+        <StatCard
+          label="Total"
+          value={totals.total}
+          color="text-fg-1"
+          gradient="bg-gradient-to-r from-neon-blue to-neon-cyan"
+        />
+        <StatCard
+          label="Applied"
+          value={totals.byStatus.APPLIED ?? 0}
+          color="text-neon-blue"
+          gradient="bg-neon-blue"
+        />
+        <StatCard
+          label="Interviewing"
+          value={interviewing}
+          color="text-neon-cyan"
+          gradient="bg-neon-cyan"
+        />
+        <StatCard
+          label="Offers"
+          value={totals.byStatus.OFFER ?? 0}
+          color="text-success"
+          gradient="bg-success"
+        />
+        <StatCard
+          label="Follow-ups"
+          value={totals.needFollowUp}
+          color="text-fg-1"
+          gradient="bg-gradient-to-r from-neon-blue to-neon-cyan"
+        />
+        <StatCard
+          label="Overdue"
+          value={totals.overdue}
+          color="text-alert"
+          gradient="bg-alert"
+          alert
+        />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <FollowUpList
-          title="Due today"
-          items={followUps.today}
-          empty="Nothing due today."
-        />
-        <FollowUpList
-          title="Overdue"
-          items={followUps.overdue}
-          empty="No overdue follow-ups."
-        />
-        <FollowUpList
-          title="Upcoming"
-          items={followUps.upcoming}
-          empty="No upcoming follow-ups."
-        />
+        <div className="text-neon-cyan">
+          <FollowUpSection
+            title="Due Today"
+            accent="bg-neon-cyan"
+            items={followUps.today}
+            empty="Nothing due today."
+            showDot
+          />
+        </div>
+        <div className="text-alert">
+          <FollowUpSection
+            title="Overdue"
+            accent="bg-alert"
+            items={followUps.overdue}
+            empty="No overdue follow-ups."
+            showOverdue
+          />
+        </div>
+        <div className="text-neon-blue">
+          <FollowUpSection
+            title="Upcoming"
+            accent="bg-neon-blue"
+            items={followUps.upcoming}
+            empty="No upcoming follow-ups."
+          />
+        </div>
       </div>
 
       <div className="mt-8">
-        <h2 className="mb-3 text-lg font-semibold text-gray-900">
-          Recent applications
+        <h2 className="mb-3 text-lg font-semibold text-fg-1">
+          Recent Applications
         </h2>
         {recent.length === 0 ? (
-          <p className="text-sm text-gray-400">No applications yet.</p>
+          <p className="text-sm text-fg-4">No applications yet.</p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded border border-gray-200 bg-white">
+          <div className="card divide-y divide-hairline">
             {recent.map((a) => (
-              <li
+              <div
                 key={a.id}
                 className="flex items-center justify-between px-4 py-3 text-sm"
               >
                 <Link
                   to={`/applications/${a.id}`}
-                  className="font-medium text-gray-900 hover:text-blue-600"
+                  className="font-medium text-fg-1 hover:text-neon-blue"
                 >
-                  {a.companyName} — {a.jobTitle}
+                  <span className="font-semibold">{a.companyName}</span>
+                  <span className="text-fg-3"> — {a.jobTitle}</span>
+                  {a.location && (
+                    <span className="ml-2 text-xs text-fg-4">{a.location}</span>
+                  )}
                 </Link>
                 <StatusBadge status={a.status} />
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </div>

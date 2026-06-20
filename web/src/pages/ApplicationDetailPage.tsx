@@ -15,8 +15,10 @@ import type { Application } from '../lib/types';
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs uppercase text-gray-500">{label}</dt>
-      <dd className="mt-0.5 text-sm text-gray-900">{value || '—'}</dd>
+      <dt className="font-mono text-[11px] uppercase tracking-wide text-fg-3">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-sm text-fg-1">{value || '—'}</dd>
     </div>
   );
 }
@@ -64,53 +66,47 @@ export function ApplicationDetailPage() {
     }
   }
 
-  if (loading) return <p className="text-gray-500">Loading…</p>;
+  if (loading) return <p className="text-fg-3">Loading…</p>;
   if (error && !app)
-    return <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>;
+    return <p className="card border-alert/40 p-4 text-sm text-alert">{error}</p>;
   if (!app) return null;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link to="/applications" className="text-sm text-blue-600 hover:underline">
+      <Link to="/applications" className="text-sm text-neon-blue hover:underline">
         ← Back to applications
       </Link>
 
       <div className="mt-2 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{app.companyName}</h1>
-          <p className="text-gray-600">{app.jobTitle}</p>
+          <h1 className="text-2xl font-bold text-fg-1">{app.companyName}</h1>
+          <p className="text-fg-3">{app.jobTitle}</p>
         </div>
         <div className="flex gap-2">
-          <Link
-            to={`/applications/${app.id}/edit`}
-            className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
+          <Link to={`/applications/${app.id}/edit`} className="btn-ghost">
             Edit
           </Link>
-          <button
-            onClick={() => setConfirmDelete(true)}
-            className="rounded border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
-          >
+          <button onClick={() => setConfirmDelete(true)} className="btn-danger">
             Delete
           </button>
         </div>
       </div>
 
       {error && (
-        <p className="mt-4 rounded bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="mt-4 card border-alert/40 p-4 text-sm text-alert">
           {error}
         </p>
       )}
 
       <div className="mt-6 flex items-center gap-3">
         <StatusBadge status={app.status} />
-        <label className="text-sm text-gray-600">
+        <label className="text-sm text-fg-3">
           Change status:{' '}
           <select
             aria-label="Status"
             value={app.status}
             onChange={(e) => handleStatusChange(e.target.value)}
-            className="rounded border border-gray-300 px-2 py-1 text-sm"
+            className="rounded-sm border border-hairline bg-white/5 px-2 py-1 text-sm text-fg-1 focus:border-neon-blue focus:outline-none [&>option]:bg-surface"
           >
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -121,7 +117,7 @@ export function ApplicationDetailPage() {
         </label>
       </div>
 
-      <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <dl className="card mt-6 grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
         <Field label="Location" value={app.location} />
         <Field
           label="Work type"
@@ -150,7 +146,7 @@ export function ApplicationDetailPage() {
                 href={app.jobUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-neon-blue hover:underline"
               >
                 {app.jobUrl}
               </a>
@@ -163,30 +159,29 @@ export function ApplicationDetailPage() {
         <Field label="Contact LinkedIn" value={app.contactLinkedIn} />
       </dl>
 
-      <div className="mt-6">
-        <dt className="text-xs uppercase text-gray-500">Notes</dt>
-        <dd className="mt-1 whitespace-pre-wrap text-sm text-gray-900">
+      <div className="card mt-4 p-5">
+        <dt className="font-mono text-[11px] uppercase tracking-wide text-fg-3">
+          Notes
+        </dt>
+        <dd className="mt-1 whitespace-pre-wrap text-sm text-fg-1">
           {app.notes || '—'}
         </dd>
       </div>
 
       {confirmDelete && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30">
-          <div className="w-full max-w-sm rounded bg-white p-6 shadow-lg">
-            <p className="text-sm text-gray-900">
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="card w-full max-w-sm p-6">
+            <p className="text-sm text-fg-1">
               Are you sure you want to delete this application?
             </p>
             <div className="mt-4 flex justify-end gap-3">
               <button
                 onClick={() => setConfirmDelete(false)}
-                className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="btn-ghost"
               >
                 Cancel
               </button>
-              <button
-                onClick={handleDelete}
-                className="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-              >
+              <button onClick={handleDelete} className="btn-danger">
                 Delete
               </button>
             </div>
