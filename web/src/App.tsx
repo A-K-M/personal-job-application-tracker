@@ -4,6 +4,7 @@ import { ApplicationEditPage } from './pages/ApplicationEditPage';
 import { ApplicationNewPage } from './pages/ApplicationNewPage';
 import { ApplicationsListPage } from './pages/ApplicationsListPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? 'text-gray-900 font-medium' : 'text-gray-600 hover:text-gray-900';
@@ -38,8 +39,13 @@ export function App() {
             path="/applications/:id/edit"
             element={<ApplicationEditPage />}
           />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
+
+      <footer className="mx-auto max-w-5xl px-6 py-8 text-center text-xs text-gray-400">
+        Personal Job Application Tracker
+      </footer>
     </div>
   );
 }

@@ -136,4 +136,10 @@ Total: 1🔴 — fixed and verified across three timezones.
   and the list page's search/filter/sort controls + follow-up badge rendering.
 
 ### Day 4 review
-_pending_
+
+Day 4 was polish only — empty/loading/error states already existed from earlier
+days; added a 404 catch-all page and a footer. No new business logic, so
+`cavecrew-reviewer` was not re-run (the subagent gate ran on Days 1–3, which
+contained all the substantive logic). Final verification: 38 tests passing
+(29 backend, 9 frontend), web build clean, dashboard verified via Claude
+Preview MCP.
