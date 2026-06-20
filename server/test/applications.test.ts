@@ -205,6 +205,41 @@ describe('GET /api/applications (search, filter, sort)', () => {
     expect(res.body[0].workType).toBe('REMOTE');
   });
 
+  it('filters by a partial location match', async () => {
+    await createApplication({ companyName: 'Singapore Co', location: 'Singapore' });
+    await createApplication({ companyName: 'London Co', location: 'London' });
+
+    const res = await request(app).get('/api/applications?location=Singa');
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].companyName).toBe('Singapore Co');
+  });
+
+  it('filters applications with scheduled follow-ups', async () => {
+    await createApplication({ companyName: 'Follow Co', followUpDate: '2030-01-01' });
+    await createApplication({ companyName: 'No Follow Co' });
+
+    const res = await request(app).get('/api/applications?followUp=scheduled');
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].companyName).toBe('Follow Co');
+  });
+
+  it('filters overdue and upcoming follow-ups', async () => {
+    await createApplication({ companyName: 'Old Co', followUpDate: '2020-01-01' });
+    await createApplication({ companyName: 'Future Co', followUpDate: '2030-01-01' });
+
+    const overdue = await request(app).get('/api/applications?followUp=overdue');
+    const upcoming = await request(app).get('/api/applications?followUp=upcoming');
+
+    expect(overdue.body.map((a: { companyName: string }) => a.companyName)).toEqual([
+      'Old Co',
+    ]);
+    expect(upcoming.body.map((a: { companyName: string }) => a.companyName)).toEqual([
+      'Future Co',
+    ]);
+  });
+
   it('sorts by company name ascending', async () => {
     await createApplication({ companyName: 'Zeta' });
     await createApplication({ companyName: 'Alpha' });

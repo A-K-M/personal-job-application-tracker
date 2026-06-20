@@ -22,6 +22,11 @@ export const createApplicationSchema = z
     contactPhone: z.string().optional(),
     contactLinkedIn: z.string().optional(),
     notes: z.string().optional(),
+    jobDescription: z
+      .string()
+      .max(50_000, 'Job description must be 50,000 characters or fewer')
+      .nullable()
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (
@@ -39,6 +44,19 @@ export const createApplicationSchema = z
 
 // PUT replaces the whole record; same shape and rules as create.
 export const updateApplicationSchema = createApplicationSchema;
+
+const profileField = (label: string, max: number) =>
+  z.string().trim().max(max, `${label} must be ${max.toLocaleString()} characters or fewer`).nullable().default(null);
+
+// The single-user profile is replaced as one document. Defaults make omitted
+// fields explicit nulls so clearing a field also clears it in the database.
+export const profileSchema = z.object({
+  resumeText: profileField('Resume', 50_000),
+  skills: profileField('Skills', 10_000),
+  targetRoles: profileField('Target roles', 5_000),
+  targetSalary: profileField('Target salary', 500),
+  dealBreakers: profileField('Deal-breakers', 5_000),
+});
 
 /**
  * Flattens a ZodError into a { field: message } map for API responses.

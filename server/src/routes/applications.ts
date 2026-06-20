@@ -5,6 +5,11 @@ import { isRecordNotFound } from '../lib/prismaErrors';
 import { buildOrderBy, buildWhere } from '../lib/query';
 import { serializeApplication } from '../lib/serialize';
 import {
+  AiNotConfiguredError,
+  getAiModel,
+  runJobFitAnalysis,
+} from '../lib/ai';
+import {
   createApplicationSchema,
   formatZodError,
   updateApplicationSchema,
@@ -64,14 +69,78 @@ applicationsRouter.put(
         .json({ error: 'Validation failed', fields: formatZodError(parsed.error) });
     }
     try {
+      const existing = await prisma.jobApplication.findUnique({
+        where: { id: req.params.id },
+      });
+      if (!existing) {
+        return res.status(404).json({ error: 'Application not found' });
+      }
+      const descriptionChanged =
+        parsed.data.jobDescription !== undefined &&
+        parsed.data.jobDescription !== existing.jobDescription;
       const updated = await prisma.jobApplication.update({
         where: { id: req.params.id },
-        data: parsed.data,
+        data: {
+          ...parsed.data,
+          ...(descriptionChanged
+            ? {
+                fitScore: null,
+                aiAnalysisJson: null,
+                analysisModel: null,
+                analyzedAt: null,
+              }
+            : {}),
+        },
       });
       res.json(serializeApplication(updated));
     } catch (err) {
       if (isRecordNotFound(err)) {
         return res.status(404).json({ error: 'Application not found' });
+      }
+      throw err;
+    }
+  }),
+);
+
+// Analyze the job description against the saved single-user AI profile.
+applicationsRouter.post(
+  '/:id/analyze',
+  asyncHandler(async (req, res) => {
+    const [application, profile] = await Promise.all([
+      prisma.jobApplication.findUnique({ where: { id: req.params.id } }),
+      prisma.profile.findUnique({ where: { id: 1 } }),
+    ]);
+    if (!application) {
+      return res.status(404).json({ error: 'Application not found' });
+    }
+    if (!application.jobDescription?.trim()) {
+      return res.status(400).json({
+        error: 'Add a job description before running AI analysis.',
+      });
+    }
+    if (!profile || (!profile.resumeText?.trim() && !profile.skills?.trim())) {
+      return res.status(400).json({
+        error: 'Add resume text or skills to your AI profile before analysis.',
+      });
+    }
+
+    try {
+      const analysis = await runJobFitAnalysis(application, profile);
+      const updated = await prisma.jobApplication.update({
+        where: { id: application.id },
+        data: {
+          fitScore: analysis.score,
+          aiAnalysisJson: JSON.stringify(analysis),
+          analysisModel: getAiModel(),
+          analyzedAt: new Date(),
+        },
+      });
+      res.json(serializeApplication(updated));
+    } catch (err) {
+      if (err instanceof AiNotConfiguredError) {
+        return res.status(503).json({
+          error: 'AI is not configured. Add OPENAI_API_KEY to server/.env.',
+        });
       }
       throw err;
     }

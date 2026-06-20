@@ -1,6 +1,8 @@
+import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  analyzeApplication,
   deleteApplication,
   getApplication,
   updateApplication,
@@ -10,7 +12,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { STATUSES, humanize } from '../lib/enums';
 import { appToInput } from '../lib/appToInput';
 import { formatDate, formatSalary } from '../lib/format';
-import type { Application } from '../lib/types';
+import type { Application, JobFitAnalysis } from '../lib/types';
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -21,6 +23,55 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+function AnalysisList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+      {items.length === 0 ? (
+        <p className="mt-1 text-sm text-gray-400">None identified.</p>
+      ) : (
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-gray-700">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function AnalysisPanel({ analysis }: { analysis: JobFitAnalysis }) {
+  const scoreColor =
+    analysis.score >= 75
+      ? 'text-green-700 bg-green-50 border-green-200'
+      : analysis.score >= 50
+        ? 'text-amber-700 bg-amber-50 border-amber-200'
+        : 'text-red-700 bg-red-50 border-red-200';
+
+  return (
+    <section className="mt-8 rounded border border-gray-200 bg-white p-5">
+      <div className="flex items-start gap-4">
+        <div
+          className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full border text-xl font-bold ${scoreColor}`}
+          aria-label={`Fit score ${analysis.score} out of 100`}
+        >
+          {analysis.score}
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">AI fit analysis</h2>
+          <p className="mt-1 text-sm text-gray-700">{analysis.summary}</p>
+        </div>
+      </div>
+      <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <AnalysisList title="Strengths" items={analysis.strengths} />
+        <AnalysisList title="Skill gaps" items={analysis.gaps} />
+        <AnalysisList title="Red flags" items={analysis.redFlags} />
+        <AnalysisList title="Recommended next steps" items={analysis.nextSteps} />
+      </div>
+    </section>
+  );
+}
+
 export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -28,6 +79,7 @@ export function ApplicationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -64,6 +116,20 @@ export function ApplicationDetailPage() {
     }
   }
 
+  async function handleAnalyze() {
+    if (!app) return;
+    setAnalyzing(true);
+    setError(null);
+    try {
+      setApp(await analyzeApplication(app.id));
+    } catch (err) {
+      const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;
+      setError(message || 'Could not analyze this application. Please try again.');
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
   if (loading) return <p className="text-gray-500">Loading…</p>;
   if (error && !app)
     return <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>;
@@ -81,6 +147,18 @@ export function ApplicationDetailPage() {
           <p className="text-gray-600">{app.jobTitle}</p>
         </div>
         <div className="flex gap-2">
+          <button
+            onClick={handleAnalyze}
+            disabled={analyzing || !app.jobDescription}
+            title={!app.jobDescription ? 'Add a job description first' : undefined}
+            className="rounded bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {analyzing
+              ? 'Analyzing…'
+              : app.analysis
+                ? 'Re-analyze fit'
+                : 'Analyze fit'}
+          </button>
           <Link
             to={`/applications/${app.id}/edit`}
             className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -164,11 +242,31 @@ export function ApplicationDetailPage() {
       </dl>
 
       <div className="mt-6">
+        <dt className="text-xs uppercase text-gray-500">Job description</dt>
+        <dd className="mt-1 whitespace-pre-wrap text-sm text-gray-900">
+          {app.jobDescription || (
+            <span className="text-gray-500">
+              No job description yet. Add one from the edit page to enable AI
+              analysis.
+            </span>
+          )}
+        </dd>
+      </div>
+
+      <div className="mt-6">
         <dt className="text-xs uppercase text-gray-500">Notes</dt>
         <dd className="mt-1 whitespace-pre-wrap text-sm text-gray-900">
           {app.notes || '—'}
         </dd>
       </div>
+
+      {app.analysis && <AnalysisPanel analysis={app.analysis} />}
+
+      {app.analysis && app.analyzedAt && (
+        <p className="mt-2 text-right text-xs text-gray-400">
+          Analyzed {formatDate(app.analyzedAt)} with {app.analysisModel}
+        </p>
+      )}
 
       {confirmDelete && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/30">

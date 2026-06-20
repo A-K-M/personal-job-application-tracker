@@ -31,5 +31,6 @@ export function appToInput(app: Application): ApplicationInput {
   if (app.salaryMax != null) out.salaryMax = app.salaryMax;
   if (app.appliedDate) out.appliedDate = app.appliedDate;
   if (app.followUpDate) out.followUpDate = app.followUpDate;
+  out.jobDescription = app.jobDescription || null;
   return out;
 }

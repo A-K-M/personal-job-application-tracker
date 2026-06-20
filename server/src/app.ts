@@ -3,6 +3,7 @@ import express from 'express';
 import { errorHandler } from './middleware/errorHandler';
 import { applicationsRouter } from './routes/applications';
 import { dashboardRouter } from './routes/dashboard';
+import { profileRouter } from './routes/profile';
 
 // Builds the Express app without listening, so tests can import it directly.
 export const app = express();
@@ -12,6 +13,7 @@ app.use(express.json());
 
 app.use('/api/applications', applicationsRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/profile', profileRouter);
 
 // Error handler must be registered last.
 app.use(errorHandler);

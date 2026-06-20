@@ -5,6 +5,7 @@ import { ApplicationNewPage } from './pages/ApplicationNewPage';
 import { ApplicationsListPage } from './pages/ApplicationsListPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? 'text-gray-900 font-medium' : 'text-gray-600 hover:text-gray-900';
@@ -24,6 +25,9 @@ export function App() {
             <NavLink to="/applications" end className={navClass}>
               Applications
             </NavLink>
+            <NavLink to="/profile" className={navClass}>
+              AI Profile
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -34,6 +38,7 @@ export function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/applications" element={<ApplicationsListPage />} />
           <Route path="/applications/new" element={<ApplicationNewPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/applications/:id" element={<ApplicationDetailPage />} />
           <Route
             path="/applications/:id/edit"

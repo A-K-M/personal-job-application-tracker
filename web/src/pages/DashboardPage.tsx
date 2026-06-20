@@ -84,11 +84,13 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
         <Card label="Total" value={totals.total} />
+        <Card label="Saved" value={totals.byStatus.SAVED ?? 0} />
         <Card label="Applied" value={totals.byStatus.APPLIED ?? 0} />
         <Card label="Interviewing" value={interviewing} />
         <Card label="Offers" value={totals.byStatus.OFFER ?? 0} />
+        <Card label="Rejected" value={totals.byStatus.REJECTED ?? 0} />
         <Card label="Need follow-up" value={totals.needFollowUp} />
         <Card label="Overdue" value={totals.overdue} />
       </div>

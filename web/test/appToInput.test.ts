@@ -32,6 +32,7 @@ describe('appToInput', () => {
       companyName: 'Acme',
       jobTitle: 'Dev',
       status: 'APPLIED',
+      jobDescription: null,
     });
   });
 

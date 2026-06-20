@@ -60,6 +60,7 @@ export function ApplicationForm({
     contactEmail: iv.contactEmail ?? '',
     contactPhone: iv.contactPhone ?? '',
     contactLinkedIn: iv.contactLinkedIn ?? '',
+    jobDescription: iv.jobDescription ?? '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -103,6 +104,7 @@ export function ApplicationForm({
     if (values.appliedDate) payload.appliedDate = values.appliedDate;
     if (values.followUpDate) payload.followUpDate = values.followUpDate;
     if (values.notes.trim()) payload.notes = values.notes.trim();
+    payload.jobDescription = values.jobDescription.trim() || null;
 
     onSubmit(payload);
   }
@@ -342,6 +344,28 @@ export function ApplicationForm({
             onChange={(e) => set('contactLinkedIn', e.target.value)}
           />
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="jobDescription" className={labelClass}>
+          Job description
+        </label>
+        <textarea
+          id="jobDescription"
+          rows={10}
+          className={inputClass}
+          value={values.jobDescription}
+          onChange={(e) => set('jobDescription', e.target.value)}
+          placeholder="Paste the complete job description for AI fit analysis…"
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          This is compared with your AI Profile when you run an analysis.
+        </p>
+        {fieldError('jobDescription') && (
+          <p className="mt-1 text-sm text-red-600">
+            {fieldError('jobDescription')}
+          </p>
+        )}
       </div>
 
       <div>

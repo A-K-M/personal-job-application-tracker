@@ -18,9 +18,23 @@ export interface Application {
   contactPhone?: string | null;
   contactLinkedIn?: string | null;
   notes?: string | null;
+  jobDescription?: string | null;
+  fitScore?: number | null;
+  analysis?: JobFitAnalysis | null;
+  analysisModel?: string | null;
+  analyzedAt?: string | null;
   followUpStatus?: 'none' | 'upcoming' | 'today' | 'overdue';
   createdAt: string;
   updatedAt: string;
+}
+
+export interface JobFitAnalysis {
+  score: number;
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  redFlags: string[];
+  nextSteps: string[];
 }
 
 // Values produced by the application form / sent to the API.
@@ -29,9 +43,11 @@ export type ApplicationInput = Record<string, unknown>;
 // Query parameters for the applications list.
 export interface ListParams {
   search?: string;
+  location?: string;
   status?: string;
   workType?: string;
   employmentType?: string;
+  followUp?: string;
   sortBy?: string;
 }
 
@@ -50,3 +66,19 @@ export interface Dashboard {
   };
   recent: Application[];
 }
+
+// Single-user context consumed by future AI analysis and generation features.
+export interface Profile {
+  id: number;
+  resumeText: string | null;
+  skills: string | null;
+  targetRoles: string | null;
+  targetSalary: string | null;
+  dealBreakers: string | null;
+  updatedAt: string | null;
+}
+
+export type ProfileInput = Pick<
+  Profile,
+  'resumeText' | 'skills' | 'targetRoles' | 'targetSalary' | 'dealBreakers'
+>;

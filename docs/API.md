@@ -33,6 +33,18 @@ Returned by all application endpoints. See
   "contactPhone": "+49 30 1234567",
   "contactLinkedIn": "https://linkedin.com/in/jane",
   "notes": "Three interview stages mentioned.",
+  "jobDescription": "Full job description text...",
+  "fitScore": 82,
+  "analysis": {
+    "score": 82,
+    "summary": "Strong backend fit with one infrastructure gap.",
+    "strengths": ["TypeScript experience"],
+    "gaps": ["No Kubernetes evidence"],
+    "redFlags": [],
+    "nextSteps": ["Prepare a distributed-systems example"]
+  },
+  "analysisModel": "gpt-5.4-mini",
+  "analyzedAt": "2026-06-20T09:00:00.000Z",
   "followUpStatus": "today",
   "createdAt": "2026-06-10T09:00:00.000Z",
   "updatedAt": "2026-06-12T11:30:00.000Z"
@@ -134,9 +146,11 @@ List applications, with optional search, filtering, and sorting.
 | Param            | Type   | Description                                                        |
 | ---------------- | ------ | ----------------------------------------------------------------- |
 | `search`         | string | Case-insensitive match across company, title, location, contact name, notes. |
+| `location`       | string | Partial location match.                                           |
 | `status`         | string | Filter by a Status value.                                         |
 | `workType`       | string | Filter by a Work Type value.                                      |
 | `employmentType` | string | Filter by an Employment Type value.                               |
+| `followUp`       | string | One of `scheduled`, `today`, `overdue`, or `upcoming`.             |
 | `sortBy`         | string | One of `newest` (default), `oldest`, `followUp`, `company`, `status`, `salary`. |
 
 **Example**
@@ -215,6 +229,33 @@ Delete an application.
 
 **Response 204** — deleted, no body.
 **Response 404** — not found.
+
+### POST `/api/applications/:id/analyze`
+
+Analyzes the saved job description against the AI profile, persists the
+structured result, and returns the updated Application object. Requires a job
+description, resume text or skills in `/api/profile`, and `OPENAI_API_KEY` on
+the server.
+
+Changing the job description clears any previous analysis so stale results are
+not displayed.
+
+---
+
+## AI Profile
+
+The profile stores the single user's career context for future AI analysis.
+
+### GET `/api/profile`
+
+Returns the profile. Before it is first saved, all fields and `updatedAt` are
+`null`.
+
+### PUT `/api/profile`
+
+Replaces the profile and returns the saved value. Accepted fields:
+`resumeText`, `skills`, `targetRoles`, `targetSalary`, and `dealBreakers`.
+Empty or omitted fields are stored as `null`.
 
 ---
 

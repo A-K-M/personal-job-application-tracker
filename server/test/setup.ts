@@ -11,6 +11,7 @@ beforeAll(() => {
 });
 
 beforeEach(async () => {
+  await prisma.profile.deleteMany();
   await prisma.jobApplication.deleteMany();
 });
 

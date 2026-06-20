@@ -19,6 +19,10 @@ Built as a focused 3–4 day MVP — single user, no authentication.
 - **Dashboard** — summary cards, status counts, recent applications, and
   follow-up reminders (due today, overdue, upcoming).
 - **Notes** — free-text notes per application.
+- **AI profile foundation** — resume text, skills, target roles, salary target,
+  and deal-breakers ready for future job-fit analysis.
+- **AI job-fit analysis** — compare a saved job description with your profile
+  to produce a fit score, strengths, gaps, red flags, and recommended next steps.
 
 See [docs/job-application-tracker-mvp.md](docs/job-application-tracker-mvp.md)
 for the full MVP spec and [the design doc](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md)
@@ -82,6 +86,19 @@ cd server
 npx prisma migrate dev    # create SQLite DB + tables
 npx prisma db seed        # load sample applications
 ```
+
+### AI configuration
+
+Copy `server/.env.example` to `server/.env`, keep the existing database URL,
+and add an OpenAI API key:
+
+```bash
+OPENAI_API_KEY="your-key-here"
+OPENAI_MODEL="gpt-5.4-mini"
+```
+
+The API key is read only by the backend and must never be exposed in `web/`.
+The model can be changed through `OPENAI_MODEL` without changing code.
 
 ### Run (dev)
 ```bash

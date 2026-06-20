@@ -67,4 +67,38 @@ describe('ApplicationDetailPage delete', () => {
       expect(client.deleteApplication).toHaveBeenCalledWith('abc'),
     );
   });
+
+  it('runs and displays AI fit analysis', async () => {
+    const analyzable = {
+      ...app,
+      jobDescription: 'We need TypeScript and Node.js.',
+    };
+    vi.mocked(client.getApplication).mockResolvedValue(analyzable);
+    vi.mocked(client.analyzeApplication).mockResolvedValue({
+      ...analyzable,
+      fitScore: 84,
+      analysis: {
+        score: 84,
+        summary: 'Strong match for the backend requirements.',
+        strengths: ['Node.js'],
+        gaps: ['Kubernetes'],
+        redFlags: [],
+        nextSteps: ['Prepare a systems-design example'],
+      },
+      analysisModel: 'test-model',
+      analyzedAt: '2026-06-20T00:00:00.000Z',
+    });
+
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Analyze fit' }),
+    );
+
+    await waitFor(() =>
+      expect(client.analyzeApplication).toHaveBeenCalledWith('abc'),
+    );
+    expect(await screen.findByLabelText('Fit score 84 out of 100')).toBeVisible();
+    expect(screen.getByText('Strong match for the backend requirements.')).toBeVisible();
+    expect(screen.getByText('Kubernetes')).toBeVisible();
+  });
 });

@@ -28,6 +28,22 @@ model JobApplication {
   contactPhone    String?
   contactLinkedIn String?
   notes           String?
+  jobDescription  String?
+  fitScore        Int?
+  aiAnalysisJson  String?
+  analysisModel   String?
+  analyzedAt      DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
+}
+
+// Single-user context used by future AI analysis and document generation.
+model Profile {
+  id             Int      @id @default(1)
+  resumeText     String?
+  skills         String?
+  targetRoles    String?
+  targetSalary   String?
+  dealBreakers   String?
+  updatedAt      DateTime @updatedAt
 }
