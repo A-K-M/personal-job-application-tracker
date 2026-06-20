@@ -30,9 +30,9 @@ export function ApplicationNewPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 text-2xl font-bold text-gray-900">Add Application</h1>
+      <h1 className="mb-6 text-2xl font-bold text-fg-1">Add Application</h1>
       {error && (
-        <p className="mb-4 rounded bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="mb-4 card border-alert/40 p-4 text-sm text-alert">
           {error}
         </p>
       )}

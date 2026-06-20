@@ -1,3 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-base text-fg-1 font-sans antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 80% -10%, rgba(79, 142, 247, 0.08), transparent),
+      radial-gradient(50rem 40rem at -10% 10%, rgba(34, 211, 238, 0.06), transparent);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  /* Glass surface used by all cards. */
+  .glass {
+    background: rgba(19, 19, 26, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
+  }
+
+  .card {
+    @apply glass rounded-lg;
+  }
+
+  /* Form controls. */
+  .field {
+    @apply w-full rounded-sm border border-hairline bg-white/5 px-3 py-2 text-sm text-fg-1
+      placeholder:text-fg-4 focus:border-neon-blue focus:outline-none;
+  }
+
+  .field option {
+    @apply bg-surface text-fg-1;
+  }
+
+  /* Buttons. */
+  .btn {
+    @apply inline-flex items-center justify-center rounded-sm px-4 py-2 text-sm font-medium
+      transition-colors disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn text-white shadow-glow;
+    background-image: linear-gradient(135deg, #4f8ef7, #22d3ee);
+  }
+
+  .btn-ghost {
+    @apply btn border border-hairline text-fg-2 hover:bg-white/5;
+  }
+
+  .btn-danger {
+    @apply btn border border-alert/40 text-alert hover:bg-alert/10;
+  }
+
+  /* Pill badge base. */
+  .pill {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+}
+
+/* Gradient brand text. */
+.brand {
+  background-image: linear-gradient(135deg, #4f8ef7, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Pulsing dot for "due today". */
+.pulse-dot {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}

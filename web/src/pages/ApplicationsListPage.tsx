@@ -23,7 +23,7 @@ const SORT_OPTIONS = [
 ];
 
 const controlClass =
-  'rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
+  'rounded-sm border border-hairline bg-white/5 px-3 py-2 text-sm text-fg-1 placeholder:text-fg-4 focus:border-neon-blue focus:outline-none [&>option]:bg-surface';
 
 export function ApplicationsListPage() {
   const [apps, setApps] = useState<Application[]>([]);
@@ -137,7 +137,7 @@ export function ApplicationsListPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">Applications</h1>
+        <h1 className="text-2xl font-bold text-fg-1">Applications</h1>
         <div className="flex flex-wrap gap-2">
           <input
             ref={fileInput}
@@ -151,7 +151,7 @@ export function ApplicationsListPage() {
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={importing}
-            className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="btn-ghost"
           >
             {importing ? 'Importing…' : 'Import CSV'}
           </button>
@@ -159,15 +159,12 @@ export function ApplicationsListPage() {
             type="button"
             onClick={exportCsv}
             disabled={apps.length === 0}
-            className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="btn-ghost"
           >
             Export CSV
           </button>
-          <Link
-            to="/applications/new"
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Add Application
+          <Link to="/applications/new" className="btn-primary">
+            + Add Application
           </Link>
         </div>
       </div>
@@ -255,37 +252,37 @@ export function ApplicationsListPage() {
         <button
           type="button"
           onClick={clearFilters}
-          className="rounded px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          className="rounded-sm px-3 py-2 text-sm text-fg-3 hover:bg-white/5 hover:text-fg-1"
         >
           Clear filters
         </button>
       </div>
 
       {notice && (
-        <p className="mb-4 rounded bg-green-50 px-4 py-3 text-sm text-green-700">
+        <p className="mb-4 card border-success/40 p-4 text-sm text-success">
           {notice}
         </p>
       )}
 
-      {loading && <p className="text-gray-500">Loading…</p>}
+      {loading && <p className="text-fg-3">Loading…</p>}
 
       {error && (
-        <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="card border-alert/40 p-4 text-sm text-alert">{error}</p>
       )}
 
       {!loading && !error && apps.length === 0 && (
-        <div className="rounded border border-dashed border-gray-300 p-10 text-center">
-          <p className="text-gray-600">No applications match.</p>
-          <Link to="/applications/new" className="text-blue-600 hover:underline">
+        <div className="card border-dashed p-10 text-center">
+          <p className="text-fg-3">No applications match.</p>
+          <Link to="/applications/new" className="text-neon-blue hover:underline">
             Add an application
           </Link>
         </div>
       )}
 
       {!loading && !error && apps.length > 0 && (
-        <div className="overflow-x-auto rounded border border-gray-200">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <div className="card overflow-x-auto">
+          <table className="min-w-full divide-y divide-hairline text-sm">
+            <thead className="text-left font-mono text-[11px] uppercase tracking-wide text-fg-3">
               <tr>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Job title</th>
@@ -296,26 +293,26 @@ export function ApplicationsListPage() {
                 <th className="px-4 py-3">Salary</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 bg-white">
+            <tbody className="divide-y divide-hairline">
               {apps.map((app) => (
-                <tr key={app.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">
+                <tr key={app.id} className="hover:bg-white/[0.03]">
+                  <td className="px-4 py-3 font-medium text-fg-1">
                     <Link
                       to={`/applications/${app.id}`}
-                      className="hover:text-blue-600"
+                      className="hover:text-neon-blue"
                     >
                       {app.companyName}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{app.jobTitle}</td>
-                  <td className="px-4 py-3 text-gray-700">{app.location ?? '—'}</td>
+                  <td className="px-4 py-3 text-fg-2">{app.jobTitle}</td>
+                  <td className="px-4 py-3 text-fg-2">{app.location ?? '—'}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={app.status} />
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td className="px-4 py-3 text-fg-2">
                     {formatDate(app.appliedDate)}
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td className="px-4 py-3 text-fg-2">
                     <div className="flex items-center gap-2">
                       {formatDate(app.followUpDate)}
                       {app.followUpStatus && (
@@ -323,7 +320,7 @@ export function ApplicationsListPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{formatSalary(app)}</td>
+                  <td className="px-4 py-3 text-fg-2">{formatSalary(app)}</td>
                 </tr>
               ))}
             </tbody>

@@ -14,8 +14,8 @@ const EMPTY_VALUES: Record<ProfileField, string> = {
 };
 
 const inputClass =
-  'w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
-const labelClass = 'mb-1 block text-sm font-medium text-gray-700';
+  'w-full rounded-sm border border-hairline bg-white/5 px-3 py-2 text-sm text-fg-1 placeholder:text-fg-4 focus:border-neon-blue focus:outline-none';
+const labelClass = 'mb-1 block text-sm font-medium text-fg-2';
 
 export function ProfilePage() {
   const [values, setValues] = useState(EMPTY_VALUES);
@@ -81,25 +81,25 @@ export function ProfilePage() {
     }
   }
 
-  if (loading) return <p className="text-gray-500">Loading…</p>;
+  if (loading) return <p className="text-fg-4">Loading…</p>;
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">AI Profile</h1>
-        <p className="mt-1 text-sm text-gray-600">
+        <h1 className="text-2xl font-bold text-fg-1">AI Profile</h1>
+        <p className="mt-1 text-sm text-fg-3">
           Add the career context that future job-fit analysis and tailored documents
           will use.
         </p>
       </div>
 
       {error && (
-        <p className="mb-4 rounded bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="mb-4 card border-alert/40 p-4 text-sm text-alert">
           {error}
         </p>
       )}
       {success && (
-        <p className="mb-4 rounded bg-green-50 px-4 py-3 text-sm text-green-700">
+        <p className="mb-4 card border-success/40 p-4 text-sm text-success">
           {success}
         </p>
       )}
@@ -117,11 +117,11 @@ export function ProfilePage() {
             className={inputClass}
             placeholder="Paste your resume text here…"
           />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-fg-4">
             Plain text works best. Maximum 50,000 characters.
           </p>
           {fieldErrors.resumeText && (
-            <p className="mt-1 text-sm text-red-600">{fieldErrors.resumeText}</p>
+            <p className="mt-1 text-sm text-alert">{fieldErrors.resumeText}</p>
           )}
         </div>
 
@@ -138,7 +138,7 @@ export function ProfilePage() {
             placeholder="TypeScript, React, Node.js, PostgreSQL…"
           />
           {fieldErrors.skills && (
-            <p className="mt-1 text-sm text-red-600">{fieldErrors.skills}</p>
+            <p className="mt-1 text-sm text-alert">{fieldErrors.skills}</p>
           )}
         </div>
 
@@ -156,7 +156,7 @@ export function ProfilePage() {
               placeholder="Senior Backend Engineer, Full-stack Engineer…"
             />
             {fieldErrors.targetRoles && (
-              <p className="mt-1 text-sm text-red-600">{fieldErrors.targetRoles}</p>
+              <p className="mt-1 text-sm text-alert">{fieldErrors.targetRoles}</p>
             )}
           </div>
 
@@ -172,7 +172,7 @@ export function ProfilePage() {
               placeholder="SGD 120,000+ annually"
             />
             {fieldErrors.targetSalary && (
-              <p className="mt-1 text-sm text-red-600">{fieldErrors.targetSalary}</p>
+              <p className="mt-1 text-sm text-alert">{fieldErrors.targetSalary}</p>
             )}
           </div>
         </div>
@@ -190,15 +190,11 @@ export function ProfilePage() {
             placeholder="Permanent onsite requirement, unsupported visa status…"
           />
           {fieldErrors.dealBreakers && (
-            <p className="mt-1 text-sm text-red-600">{fieldErrors.dealBreakers}</p>
+            <p className="mt-1 text-sm text-alert">{fieldErrors.dealBreakers}</p>
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        >
+        <button type="submit" disabled={saving} className="btn-primary">
           {saving ? 'Saving…' : 'Save profile'}
         </button>
       </form>
