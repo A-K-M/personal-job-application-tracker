@@ -1,124 +1,156 @@
-# Personal Job Application Tracker
+<div align="center">
 
-A full-stack web app for managing a job search in one place. Add job
-applications, track their status through the hiring pipeline, store recruiter
-contacts, record follow-up dates, write notes, and view a dashboard summary of
-progress.
+# 💼 Personal Job Application Tracker
 
-Built as a focused 3–4 day MVP — single user, no authentication.
+### Your whole job hunt, in one slick dark-mode dashboard. ✨
 
-## Features
+Track every application, recruiter, interview stage, salary range, and follow-up
+— so nothing slips through the cracks.
 
-- **Application CRUD** — add, view, edit, and delete job applications.
-- **Status tracking** — ten-stage pipeline from Saved through Offer / Rejected.
-- **Recruiter / contact details** — name, email, phone, LinkedIn per application.
-- **Follow-up tracking** — per-application follow-up date with computed status
-  (upcoming / due today / overdue).
-- **Search, filter, sort** — across company, title, location, recruiter, notes;
-  filter by status / work type / employment type; multiple sort orders.
-- **Dashboard** — summary cards, status counts, recent applications, and
-  follow-up reminders (due today, overdue, upcoming).
-- **Notes** — free-text notes per application.
+<br>
 
-See [docs/job-application-tracker-mvp.md](docs/job-application-tracker-mvp.md)
-for the full MVP spec and [the design doc](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md)
-for architecture decisions.
+![React](https://img.shields.io/badge/React-20232a?style=for-the-badge&logo=react&logoColor=61dafb)
+![Vite](https://img.shields.io/badge/Vite-646cff?style=for-the-badge&logo=vite&logoColor=ffd62e)
+![Tailwind](https://img.shields.io/badge/Tailwind-0b1120?style=for-the-badge&logo=tailwindcss&logoColor=38bdf8)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2d3748?style=for-the-badge&logo=prisma&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003b57?style=for-the-badge&logo=sqlite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
 
-## Tech Stack
+![Tests](https://img.shields.io/badge/tests-38_passing-22c55e?style=flat-square)
+![Status](https://img.shields.io/badge/MVP-complete-4f8ef7?style=flat-square)
+![License](https://img.shields.io/badge/license-portfolio-a78bfa?style=flat-square)
 
-**Frontend**
-- React + Vite
-- React Router
-- Tailwind CSS
-- axios
+</div>
 
-**Backend**
-- Node.js + Express
-- Prisma ORM
-- SQLite (local) — PostgreSQL-ready for later deployment
-- Zod (validation)
+---
 
-**Testing**
-- Vitest (backend + frontend)
-- React Testing Library (frontend)
+## 🌃 The vibe
 
-## Project Structure
+A **dark glass-morphism** UI — neon-blue & cyan accents, frosted cards, gradient
+brand, pulsing "due today" dots. Single user, no login, zero friction.
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  Job Tracker   Dashboard  Applications        + Add App    │
+├──────────────────────────────────────────────────────────┤
+│  ▓ TOTAL 10   ▓ APPLIED 1   ▓ INTERVIEWING 2              │
+│  ▓ OFFERS 1   ▓ FOLLOW-UPS 4   ▓ OVERDUE 1  ← glows pink  │
+│                                                            │
+│  ● Due Today   │   Overdue   │   Upcoming                  │
+└──────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🚀 Features
+
+| | |
+|---|---|
+| 📝 **Full CRUD** | Add, view, edit, delete applications |
+| 🎯 **Status pipeline** | 10 stages — Saved → Applied → Interviews → Offer / Rejected |
+| 🧑‍💼 **Recruiter contacts** | Name, email, phone, LinkedIn per application |
+| ⏰ **Follow-up tracking** | Auto-classified: upcoming · due today · overdue |
+| 🔎 **Search · filter · sort** | By company, title, location, recruiter, notes, status, type |
+| 📊 **Dashboard** | Summary cards, follow-up reminders, recent applications |
+| 🗒️ **Notes** | Free-text scratchpad per application |
+
+📚 Deep dives: [MVP spec](docs/job-application-tracker-mvp.md) ·
+[design](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md) ·
+[architecture](docs/ARCHITECTURE.md) · [data model](docs/DATA-MODEL.md) ·
+[API](docs/API.md)
+
+---
+
+## 🛠️ Tech Stack
+
+**Frontend** ⚛️ React + Vite · 🧭 React Router · 🎨 Tailwind CSS · 📡 axios
+**Backend** 🟢 Node + Express · 🔼 Prisma ORM · 🗄️ SQLite (Postgres-ready) · ✅ Zod
+**Testing** 🧪 Vitest · 🐙 React Testing Library
+
+---
+
+## ⚡ Quick Start
+
+```bash
+# 1. install everything (both workspaces)
+npm install
+
+# 2. set up the database + sample data
+cd server && npx prisma migrate dev && npx prisma db seed && cd ..
+
+# 3. launch API + web together 🚀
+npm run dev
+```
+
+| | |
+|---|---|
+| 🌐 Web | http://localhost:5173 |
+| 🔌 API | http://localhost:3000/api |
+
+> 🔑 No API keys needed — the MVP runs fully offline on SQLite.
+
+```bash
+npm test     # 🧪 run the full test suite (38 tests)
+```
+
+---
+
+## 🧱 Project Structure
 
 ```
 job-application-tracker/
-  server/                 # Express + Prisma + SQLite + Zod API
-    prisma/schema.prisma  # JobApplication model
-    prisma/seed.ts        # sample data
-    src/app.ts            # express app (exported, no listen)
-    src/server.ts         # listen entrypoint
-    src/routes/           # applications, dashboard
-    src/lib/              # enums, validation, follow-up logic
-    test/
-  web/                    # Vite React frontend
-    src/pages/            # dashboard, list, new, detail, edit
-    src/components/        # shared UI (ApplicationForm, etc.)
-    src/api/              # axios client
-    src/lib/
-    test/
-  docs/                   # spec, design, architecture, data model, API
+├── server/                  # 🟢 Express + Prisma + SQLite + Zod API
+│   ├── prisma/
+│   │   ├── schema.prisma     # JobApplication model
+│   │   └── seed.ts           # sample data
+│   ├── src/
+│   │   ├── app.ts            # express app (exported, no listen → testable)
+│   │   ├── server.ts         # listen entrypoint
+│   │   ├── routes/           # applications, dashboard
+│   │   └── lib/              # enums, validation, follow-up logic
+│   └── test/
+├── web/                     # ⚛️ Vite + React + Tailwind frontend
+│   ├── src/
+│   │   ├── pages/            # dashboard, list, new, detail, edit
+│   │   ├── components/       # ApplicationForm, badges, …
+│   │   ├── api/              # axios client
+│   │   └── lib/
+│   └── test/
+└── docs/                    # 📚 spec, design, architecture, data model, API
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
+---
 
-## Getting Started
+## 🔌 API
 
-### Prerequisites
-- Node.js 18+
-- npm
+REST under `/api` — full reference in [docs/API.md](docs/API.md).
 
-### Install
-```bash
-npm install        # installs both workspaces from repo root
-```
+| Method | Path | Purpose |
+| --- | --- | --- |
+| 🟦 GET | `/api/dashboard` | Summary stats + reminders |
+| 🟦 GET | `/api/applications` | List (search / filter / sort) |
+| 🟦 GET | `/api/applications/:id` | Get one |
+| 🟩 POST | `/api/applications` | Create |
+| 🟧 PUT | `/api/applications/:id` | Update |
+| 🟥 DELETE | `/api/applications/:id` | Delete |
 
-### Database
-```bash
-cd server
-npx prisma migrate dev    # create SQLite DB + tables
-npx prisma db seed        # load sample applications
-```
+---
 
-### Run (dev)
-```bash
-npm run dev        # from repo root — runs API + web together
-```
+## 🗓️ Build Journey
 
-- Web: http://localhost:5173
-- API: http://localhost:3000/api
+Shipped day-by-day, test-driven, reviewed at each checkpoint:
 
-### Test
-```bash
-npm test           # runs backend + frontend test suites
-```
+- ✅ **Day 1** — scaffold, model + seed, create/list API, list + add pages
+- ✅ **Day 2** — detail · edit · delete, status dropdown, full validation
+- ✅ **Day 3** — dashboard, search/filter/sort, follow-up logic
+- ✅ **Day 4** — polish, empty/loading/error states, 404 page
+- ✅ **Bonus** — full dark glass-morphism redesign 🌃
 
-## API
+---
 
-REST API under `/api`. See [docs/API.md](docs/API.md) for the full reference.
+<div align="center">
 
-| Method | Path                    | Purpose                  |
-| ------ | ----------------------- | ------------------------ |
-| GET    | `/api/dashboard`        | Summary stats + reminders |
-| GET    | `/api/applications`     | List (search/filter/sort) |
-| GET    | `/api/applications/:id` | Get one                  |
-| POST   | `/api/applications`     | Create                   |
-| PUT    | `/api/applications/:id` | Update                   |
-| DELETE | `/api/applications/:id` | Delete                   |
+Made with ☕ + ⌨️ as a portfolio project.
 
-## Status
-
-In development. Built day-by-day per the
-[design doc](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md):
-
-- [x] Day 1 — scaffold, model + seed, create/list API, list + add pages
-- [x] Day 2 — detail + edit + delete, status dropdown, full validation
-- [x] Day 3 — dashboard, search/filter/sort, follow-up logic
-- [x] Day 4 — polish, empty/loading/error states, 404 page, final pass
-
-## License
-
-Personal portfolio project.
+</div>
