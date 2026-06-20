@@ -18,8 +18,8 @@ Track every application, recruiter, interview stage, salary range, and follow-up
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
 
 ![Tests](https://img.shields.io/badge/tests-38_passing-22c55e?style=flat-square)
-![Status](https://img.shields.io/badge/MVP-complete-4f8ef7?style=flat-square)
-![License](https://img.shields.io/badge/license-portfolio-a78bfa?style=flat-square)
+![Status](https://img.shields.io/badge/status-stable-4f8ef7?style=flat-square)
+![Coverage](https://img.shields.io/badge/typed-end--to--end-a78bfa?style=flat-square)
 
 </div>
 
@@ -55,7 +55,7 @@ brand, pulsing "due today" dots. Single user, no login, zero friction.
 | 📊 **Dashboard** | Summary cards, follow-up reminders, recent applications |
 | 🗒️ **Notes** | Free-text scratchpad per application |
 
-📚 Deep dives: [MVP spec](docs/job-application-tracker-mvp.md) ·
+📚 Deep dives: [product spec](docs/job-application-tracker-mvp.md) ·
 [design](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md) ·
 [architecture](docs/ARCHITECTURE.md) · [data model](docs/DATA-MODEL.md) ·
 [API](docs/API.md)
@@ -88,7 +88,7 @@ npm run dev
 | 🌐 Web | http://localhost:5173 |
 | 🔌 API | http://localhost:3000/api |
 
-> 🔑 No API keys needed — the MVP runs fully offline on SQLite.
+> 🔑 No API keys needed — runs fully offline on SQLite.
 
 ```bash
 npm test     # 🧪 run the full test suite (38 tests)
@@ -137,20 +137,21 @@ REST under `/api` — full reference in [docs/API.md](docs/API.md).
 
 ---
 
-## 🗓️ Build Journey
+## 🧠 Engineering
 
-Shipped day-by-day, test-driven, reviewed at each checkpoint:
-
-- ✅ **Day 1** — scaffold, model + seed, create/list API, list + add pages
-- ✅ **Day 2** — detail · edit · delete, status dropdown, full validation
-- ✅ **Day 3** — dashboard, search/filter/sort, follow-up logic
-- ✅ **Day 4** — polish, empty/loading/error states, 404 page
-- ✅ **Bonus** — full dark glass-morphism redesign 🌃
+- **Test-driven** — backend logic and API covered by unit + integration tests
+  (Vitest + Supertest); validation and follow-up rules are timezone-safe.
+- **Typed end-to-end** — TypeScript across client and server, Zod-validated
+  request bodies, Prisma-typed data access.
+- **Clean boundaries** — the Express app is exported separately from its
+  listener so it's testable in-process; pure logic (follow-up status, queries)
+  is isolated and unit-tested.
+- **Consistent UX** — every view handles loading, empty, and error states.
 
 ---
 
 <div align="center">
 
-Made with ☕ + ⌨️ as a portfolio project.
+Built and maintained by [A-K-M](https://github.com/A-K-M).
 
 </div>
