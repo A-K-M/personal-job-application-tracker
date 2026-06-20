@@ -47,3 +47,38 @@ model Profile {
   dealBreakers   String?
   updatedAt      DateTime @updatedAt
 }
+
+// Single-row Gmail connection state (refresh token + sync cursor).
+model EmailSync {
+  id           Int       @id @default(1)
+  email        String?
+  refreshToken String?
+  lastSyncedAt DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
+// Dedupe ledger — a Gmail message is processed at most once.
+model ProcessedEmail {
+  id             String   @id @default(cuid())
+  gmailMessageId String   @unique
+  processedAt    DateTime @default(now())
+}
+
+// A reviewed action derived from an email: create a new application or update
+// an existing one's status. Nothing touches JobApplication until approved.
+model SyncProposal {
+  id                  String   @id @default(cuid())
+  gmailMessageId      String
+  emailType           String // confirmation | interview | rejection | offer | other
+  action              String // create | update
+  targetApplicationId String?
+  proposedStatus      String?
+  company             String?
+  jobTitle            String?
+  location            String?
+  confidence          Float?
+  subject             String?
+  snippet             String?
+  state               String   @default("pending") // pending | approved | rejected
+  createdAt           DateTime @default(now())
+}
