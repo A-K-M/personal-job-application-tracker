@@ -1,4 +1,6 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { ApplicationDetailPage } from './pages/ApplicationDetailPage';
+import { ApplicationEditPage } from './pages/ApplicationEditPage';
 import { ApplicationNewPage } from './pages/ApplicationNewPage';
 import { ApplicationsListPage } from './pages/ApplicationsListPage';
 
@@ -23,6 +25,11 @@ export function App() {
           <Route path="/" element={<Navigate to="/applications" replace />} />
           <Route path="/applications" element={<ApplicationsListPage />} />
           <Route path="/applications/new" element={<ApplicationNewPage />} />
+          <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+          <Route
+            path="/applications/:id/edit"
+            element={<ApplicationEditPage />}
+          />
         </Routes>
       </main>
     </div>

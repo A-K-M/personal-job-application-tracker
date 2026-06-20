@@ -86,7 +86,29 @@ author. Findings are triaged and fixed before the day is signed off.
 Total: 2🔴 3🟡 — both 🔴 and two 🟡 fixed, one 🟡 accepted with rationale.
 
 ### Day 2 review
-_pending_
+
+`cavecrew-reviewer` reviewed the Day 2 changes. Findings and resolutions:
+
+- 🔴 `handleStatusChange` didn't clear prior error state — a stale error from a
+  failed operation persisted after a later successful status change.
+  **Fixed:** `setError(null)` at the start of the handler.
+- 🟡 PUT race: findUnique-then-update could return 500 (not 404) if the row was
+  deleted in between (Prisma P2025). **Fixed:** update directly, catch P2025 →
+  404 via `isRecordNotFound`; also removes an extra query.
+- 🟡 DELETE race: same pattern. **Fixed** the same way.
+
+Total: 1🔴 2🟡 — all fixed. Existing 404 tests still pass, confirming the
+catch-based refactor preserves behavior.
+
+#### Day 2 TDD / MCP notes
+
+- TDD: red→green for GET-one (200/404), PUT (200/404/400), DELETE (204/404),
+  and the validation rules (salaryMin>salaryMax, invalid URL, invalid email),
+  plus frontend `appToInput` mapper and the detail-page delete-confirm flow.
+  Final: 20 tests passing (15 backend, 5 frontend).
+- MCP (Claude Preview): verified the detail page renders all fields + status
+  dropdown + edit/delete; drove the status `<select>` and confirmed a
+  `PUT /api/applications/:id → 200` via `preview_network` (status persisted).
 
 ### Day 3 review
 _pending_

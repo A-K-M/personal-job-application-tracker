@@ -14,8 +14,8 @@ export function ApplicationNewPage() {
     setError(null);
     setServerErrors({});
     try {
-      await createApplication(values);
-      navigate('/applications');
+      const created = await createApplication(values);
+      navigate(`/applications/${created.id}`);
     } catch (err: unknown) {
       const fields = axios.isAxiosError(err)
         ? err.response?.data?.fields

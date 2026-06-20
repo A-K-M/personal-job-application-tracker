@@ -38,6 +38,100 @@ describe('POST /api/applications', () => {
     expect(res.body.fields.companyName).toBeTruthy();
     expect(res.body.fields.status).toBeTruthy();
   });
+
+  it('rejects salaryMin greater than salaryMax', async () => {
+    const res = await createApplication({ salaryMin: 90000, salaryMax: 50000 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.fields.salaryMax).toBeTruthy();
+  });
+
+  it('rejects an invalid job URL', async () => {
+    const res = await createApplication({ jobUrl: 'not-a-url' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.fields.jobUrl).toBeTruthy();
+  });
+
+  it('rejects an invalid contact email', async () => {
+    const res = await createApplication({ contactEmail: 'nope' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.fields.contactEmail).toBeTruthy();
+  });
+});
+
+describe('GET /api/applications/:id', () => {
+  it('returns a single application', async () => {
+    const created = await createApplication({ companyName: 'Detail Co' });
+    const res = await request(app).get(`/api/applications/${created.body.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(created.body.id);
+    expect(res.body.companyName).toBe('Detail Co');
+  });
+
+  it('returns 404 for an unknown id', async () => {
+    const res = await request(app).get('/api/applications/does-not-exist');
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeTruthy();
+  });
+});
+
+describe('PUT /api/applications/:id', () => {
+  it('updates an application', async () => {
+    const created = await createApplication();
+    const res = await request(app)
+      .put(`/api/applications/${created.body.id}`)
+      .send({
+        companyName: 'Acme Corp',
+        jobTitle: 'Senior Developer',
+        status: 'OFFER',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.jobTitle).toBe('Senior Developer');
+    expect(res.body.status).toBe('OFFER');
+  });
+
+  it('returns 404 when updating an unknown id', async () => {
+    const res = await request(app).put('/api/applications/nope').send({
+      companyName: 'X',
+      jobTitle: 'Y',
+      status: 'APPLIED',
+    });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 400 for invalid update data', async () => {
+    const created = await createApplication();
+    const res = await request(app)
+      .put(`/api/applications/${created.body.id}`)
+      .send({ companyName: '', jobTitle: 'Y', status: 'APPLIED' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.fields.companyName).toBeTruthy();
+  });
+});
+
+describe('DELETE /api/applications/:id', () => {
+  it('deletes an application', async () => {
+    const created = await createApplication();
+    const res = await request(app).delete(`/api/applications/${created.body.id}`);
+
+    expect(res.status).toBe(204);
+
+    const after = await request(app).get(`/api/applications/${created.body.id}`);
+    expect(after.status).toBe(404);
+  });
+
+  it('returns 404 when deleting an unknown id', async () => {
+    const res = await request(app).delete('/api/applications/nope');
+
+    expect(res.status).toBe(404);
+  });
 });
 
 describe('error handling', () => {

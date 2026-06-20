@@ -115,7 +115,7 @@ In development. Built day-by-day per the
 [design doc](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md):
 
 - [x] Day 1 — scaffold, model + seed, create/list API, list + add pages
-- [ ] Day 2 — detail + edit + delete, status, validation
+- [x] Day 2 — detail + edit + delete, status dropdown, full validation
 - [ ] Day 3 — dashboard, search/filter, follow-up logic
 - [ ] Day 4 — polish, empty/loading/error states, screenshots
 
