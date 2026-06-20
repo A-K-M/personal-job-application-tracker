@@ -165,4 +165,53 @@ describe('GET /api/applications', () => {
     expect(res.body[0].companyName).toBe('Second Co');
     expect(res.body[1].companyName).toBe('First Co');
   });
+
+  it('includes a derived followUpStatus on each application', async () => {
+    await createApplication();
+    const res = await request(app).get('/api/applications');
+
+    expect(res.body[0].followUpStatus).toBe('none');
+  });
+});
+
+describe('GET /api/applications (search, filter, sort)', () => {
+  it('searches case-insensitively across company, title, location, contact, notes', async () => {
+    await createApplication({ companyName: 'Acme', jobTitle: 'Backend' });
+    await createApplication({ companyName: 'Globex', jobTitle: 'Frontend' });
+
+    const res = await request(app).get('/api/applications?search=front');
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].companyName).toBe('Globex');
+  });
+
+  it('filters by status', async () => {
+    await createApplication({ status: 'OFFER' });
+    await createApplication({ status: 'APPLIED' });
+
+    const res = await request(app).get('/api/applications?status=OFFER');
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].status).toBe('OFFER');
+  });
+
+  it('filters by workType', async () => {
+    await createApplication({ workType: 'REMOTE' });
+    await createApplication({ workType: 'ONSITE' });
+
+    const res = await request(app).get('/api/applications?workType=REMOTE');
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].workType).toBe('REMOTE');
+  });
+
+  it('sorts by company name ascending', async () => {
+    await createApplication({ companyName: 'Zeta' });
+    await createApplication({ companyName: 'Alpha' });
+
+    const res = await request(app).get('/api/applications?sortBy=company');
+
+    expect(res.body[0].companyName).toBe('Alpha');
+    expect(res.body[1].companyName).toBe('Zeta');
+  });
 });

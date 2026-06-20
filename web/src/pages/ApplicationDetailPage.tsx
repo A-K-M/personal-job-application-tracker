@@ -5,6 +5,7 @@ import {
   getApplication,
   updateApplication,
 } from '../api/client';
+import { FollowUpBadge } from '../components/FollowUpBadge';
 import { StatusBadge } from '../components/StatusBadge';
 import { STATUSES, humanize } from '../lib/enums';
 import { appToInput } from '../lib/appToInput';
@@ -132,7 +133,15 @@ export function ApplicationDetailPage() {
         />
         <Field label="Salary" value={formatSalary(app)} />
         <Field label="Applied date" value={formatDate(app.appliedDate)} />
-        <Field label="Follow-up date" value={formatDate(app.followUpDate)} />
+        <Field
+          label="Follow-up date"
+          value={
+            <span className="flex items-center gap-2">
+              {formatDate(app.followUpDate)}
+              {app.followUpStatus && <FollowUpBadge status={app.followUpStatus} />}
+            </span>
+          }
+        />
         <Field
           label="Job URL"
           value={

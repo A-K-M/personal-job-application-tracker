@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { asyncHandler } from '../lib/asyncHandler';
 import { prisma } from '../lib/prisma';
 import { isRecordNotFound } from '../lib/prismaErrors';
+import { buildOrderBy, buildWhere } from '../lib/query';
+import { serializeApplication } from '../lib/serialize';
 import {
   createApplicationSchema,
   formatZodError,
@@ -10,14 +12,15 @@ import {
 
 export const applicationsRouter = Router();
 
-// List all applications, newest first.
+// List applications with optional search, filtering, and sorting.
 applicationsRouter.get(
   '/',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
     const applications = await prisma.jobApplication.findMany({
-      orderBy: { createdAt: 'desc' },
+      where: buildWhere(req.query),
+      orderBy: buildOrderBy(req.query.sortBy),
     });
-    res.json(applications);
+    res.json(applications.map((a) => serializeApplication(a)));
   }),
 );
 
@@ -32,7 +35,7 @@ applicationsRouter.post(
         .json({ error: 'Validation failed', fields: formatZodError(parsed.error) });
     }
     const created = await prisma.jobApplication.create({ data: parsed.data });
-    res.status(201).json(created);
+    res.status(201).json(serializeApplication(created));
   }),
 );
 
@@ -46,7 +49,7 @@ applicationsRouter.get(
     if (!application) {
       return res.status(404).json({ error: 'Application not found' });
     }
-    res.json(application);
+    res.json(serializeApplication(application));
   }),
 );
 
@@ -65,7 +68,7 @@ applicationsRouter.put(
         where: { id: req.params.id },
         data: parsed.data,
       });
-      res.json(updated);
+      res.json(serializeApplication(updated));
     } catch (err) {
       if (isRecordNotFound(err)) {
         return res.status(404).json({ error: 'Application not found' });

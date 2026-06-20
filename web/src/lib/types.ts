@@ -18,9 +18,35 @@ export interface Application {
   contactPhone?: string | null;
   contactLinkedIn?: string | null;
   notes?: string | null;
+  followUpStatus?: 'none' | 'upcoming' | 'today' | 'overdue';
   createdAt: string;
   updatedAt: string;
 }
 
 // Values produced by the application form / sent to the API.
 export type ApplicationInput = Record<string, unknown>;
+
+// Query parameters for the applications list.
+export interface ListParams {
+  search?: string;
+  status?: string;
+  workType?: string;
+  employmentType?: string;
+  sortBy?: string;
+}
+
+// Dashboard summary payload.
+export interface Dashboard {
+  totals: {
+    total: number;
+    byStatus: Record<string, number>;
+    needFollowUp: number;
+    overdue: number;
+  };
+  followUps: {
+    today: Application[];
+    overdue: Application[];
+    upcoming: Application[];
+  };
+  recent: Application[];
+}

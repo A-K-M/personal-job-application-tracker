@@ -111,7 +111,29 @@ catch-based refactor preserves behavior.
   `PUT /api/applications/:id → 200` via `preview_network` (status persisted).
 
 ### Day 3 review
-_pending_
+
+`cavecrew-reviewer` reviewed the Day 3 changes. Finding and resolution:
+
+- 🔴 `followup.ts` `dateKey()` used local-time getters (`getDate`/`getMonth`/
+  `getFullYear`) on dates stored as UTC midnight. In timezones west of UTC the
+  calendar date shifted by a day, misclassifying follow-ups (e.g. a date set
+  for today read as overdue). **Reproduced** by running the suite under
+  `TZ=America/New_York` (2 dashboard tests failed). **Fixed:** compare by UTC
+  calendar date (`getUTC*`); updated the unit test to explicit UTC instants.
+  Verified green under default (UTC+6:30), `America/New_York`, and `Asia/Tokyo`.
+
+Total: 1🔴 — fixed and verified across three timezones.
+
+#### Day 3 TDD / MCP notes
+
+- TDD: red→green for the pure `followUpStatus` classifier (none/today/
+  upcoming/overdue + ISO strings), list search/filter/sort + derived
+  `followUpStatus` field, the dashboard endpoint (totals, byStatus, follow-up
+  buckets, recent), and the frontend `FollowUpBadge`. Final: 38 tests passing
+  (29 backend, 9 frontend).
+- MCP (Claude Preview): verified the dashboard page (6 summary cards, Due
+  today / Overdue / Upcoming sections, recent list) against the API payload,
+  and the list page's search/filter/sort controls + follow-up badge rendering.
 
 ### Day 4 review
 _pending_

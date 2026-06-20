@@ -116,7 +116,7 @@ In development. Built day-by-day per the
 
 - [x] Day 1 — scaffold, model + seed, create/list API, list + add pages
 - [x] Day 2 — detail + edit + delete, status dropdown, full validation
-- [ ] Day 3 — dashboard, search/filter, follow-up logic
+- [x] Day 3 — dashboard, search/filter/sort, follow-up logic
 - [ ] Day 4 — polish, empty/loading/error states, screenshots
 
 ## License

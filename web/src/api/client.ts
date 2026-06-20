@@ -1,10 +1,22 @@
 import axios from 'axios';
-import type { Application, ApplicationInput } from '../lib/types';
+import type {
+  Application,
+  ApplicationInput,
+  Dashboard,
+  ListParams,
+} from '../lib/types';
 
 const api = axios.create({ baseURL: '/api' });
 
-export async function listApplications(): Promise<Application[]> {
-  const { data } = await api.get<Application[]>('/applications');
+export async function listApplications(
+  params: ListParams = {},
+): Promise<Application[]> {
+  const { data } = await api.get<Application[]>('/applications', { params });
+  return data;
+}
+
+export async function getDashboard(): Promise<Dashboard> {
+  const { data } = await api.get<Dashboard>('/dashboard');
   return data;
 }
 
