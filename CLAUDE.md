@@ -360,6 +360,37 @@ Keep `docs/DEVELOPMENT-PROCESS.md` updated with evidence as work proceeds.
   `writing-plans`).
 - **Subagent** — `cavecrew-reviewer`: review each day's diff before sign-off.
 
+## SDD — Spec-Driven + Subagent-Driven Development (mandatory)
+
+This project is implemented using SDD, combining two disciplines:
+
+### Spec-Driven Development
+
+- The spec/docs are written and approved **before** implementation.
+- Code follows the spec; it never silently diverges. Sources:
+  `docs/job-application-tracker-mvp.md`, the design doc, `docs/API.md`,
+  `docs/DATA-MODEL.md`, `docs/ARCHITECTURE.md`.
+- If implementation reveals a gap or conflict in the spec, **stop**, raise it,
+  update the spec, get approval, then code (see §1, §11).
+- No feature is built that is not described in a spec (see §4).
+
+### Subagent-Driven Development
+
+- Implementation work is broken into small, independent tasks and executed by
+  task-scoped subagents (`superpowers:subagent-driven-development`).
+- Each subagent gets a self-contained task with the relevant spec sections and
+  a clear acceptance check; it returns a focused result.
+- Each task still follows TDD (§8): the subagent writes the failing test first.
+- After a task or a day's work, `cavecrew-reviewer` reviews the diff before
+  sign-off.
+
+Rules for AI agents:
+
+- Author/confirm the spec before writing code; keep code and spec in sync.
+- Scope each subagent task narrowly; do not let tasks overlap or share state.
+- The main thread integrates subagent output, runs the full test suite, and
+  reports results.
+
 ---
 
 # 14. AI Behavioural Rules
