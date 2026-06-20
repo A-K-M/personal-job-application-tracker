@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+
+# env
+.env
+.env.local
+*.local
+
+# database (SQLite)
+*.db
+*.db-journal
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# test / coverage
+coverage/
