@@ -6,6 +6,9 @@ import type {
   ListParams,
   Profile,
   ProfileInput,
+  SyncProposal,
+  SyncResult,
+  SyncStatus,
 } from '../lib/types';
 
 const api = axios.create({ baseURL: '/api' });
@@ -60,4 +63,30 @@ export async function getProfile(signal?: AbortSignal): Promise<Profile> {
 export async function updateProfile(input: ProfileInput): Promise<Profile> {
   const { data } = await api.put<Profile>('/profile', input);
   return data;
+}
+
+export async function getEmailSyncStatus(signal?: AbortSignal): Promise<SyncStatus> {
+  const { data } = await api.get<SyncStatus>('/email-sync/status', { signal });
+  return data;
+}
+
+export async function runEmailSync(): Promise<SyncResult> {
+  const { data } = await api.post<SyncResult>('/email-sync/run');
+  return data;
+}
+
+export async function listSyncProposals(signal?: AbortSignal): Promise<SyncProposal[]> {
+  const { data } = await api.get<SyncProposal[]>('/email-sync/proposals', { signal });
+  return data;
+}
+
+export async function approveProposal(id: string): Promise<Application> {
+  const { data } = await api.post<Application>(
+    `/email-sync/proposals/${id}/approve`,
+  );
+  return data;
+}
+
+export async function rejectProposal(id: string): Promise<void> {
+  await api.post(`/email-sync/proposals/${id}/reject`);
 }

@@ -6,6 +6,7 @@ import { ApplicationsListPage } from './pages/ApplicationsListPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { SyncPage } from './pages/SyncPage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? 'text-fg-1 font-medium' : 'text-fg-3 hover:text-fg-1 transition-colors';
@@ -28,6 +29,9 @@ export function App() {
             <NavLink to="/profile" className={navClass}>
               AI Profile
             </NavLink>
+            <NavLink to="/sync" className={navClass}>
+              Email Sync
+            </NavLink>
           </nav>
           <Link to="/applications/new" className="btn-primary ml-auto">
             + Add Application
@@ -42,6 +46,7 @@ export function App() {
           <Route path="/applications" element={<ApplicationsListPage />} />
           <Route path="/applications/new" element={<ApplicationNewPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/sync" element={<SyncPage />} />
           <Route path="/applications/:id" element={<ApplicationDetailPage />} />
           <Route
             path="/applications/:id/edit"

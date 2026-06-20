@@ -82,3 +82,34 @@ export type ProfileInput = Pick<
   Profile,
   'resumeText' | 'skills' | 'targetRoles' | 'targetSalary' | 'dealBreakers'
 >;
+
+// Gmail email-sync connection status.
+export interface SyncStatus {
+  connected: boolean;
+  email: string | null;
+  lastSyncedAt: string | null;
+  pendingCount: number;
+}
+
+// Result of a sync run.
+export interface SyncResult {
+  fetched: number;
+  proposed: number;
+  skipped: number;
+}
+
+// A reviewable proposal produced by a sync run.
+export interface SyncProposal {
+  id: string;
+  emailType: string;
+  action: 'create' | 'update';
+  targetApplicationId: string | null;
+  proposedStatus: string | null;
+  company: string | null;
+  jobTitle: string | null;
+  location: string | null;
+  confidence: number | null;
+  subject: string | null;
+  snippet: string | null;
+  createdAt: string;
+}
