@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../lib/asyncHandler';
+import { recordActivity } from '../lib/activity';
 import { prisma } from '../lib/prisma';
 import { isRecordNotFound } from '../lib/prismaErrors';
 import { buildOrderBy, buildWhere } from '../lib/query';
@@ -40,6 +41,7 @@ applicationsRouter.post(
         .json({ error: 'Validation failed', fields: formatZodError(parsed.error) });
     }
     const created = await prisma.jobApplication.create({ data: parsed.data });
+    await recordActivity(created.id, 'APPLICATION_CREATED', 'Application created');
     res.status(201).json(serializeApplication(created));
   }),
 );
@@ -57,6 +59,13 @@ applicationsRouter.get(
     res.json(serializeApplication(application));
   }),
 );
+
+applicationsRouter.get('/:id/activity', asyncHandler(async (req, res) => {
+  const activities = await prisma.applicationActivity.findMany({
+    where: { applicationId: req.params.id }, orderBy: { createdAt: 'desc' },
+  });
+  res.json(activities);
+}));
 
 // Update an application (full replace).
 applicationsRouter.put(
@@ -92,6 +101,12 @@ applicationsRouter.put(
             : {}),
         },
       });
+      if (existing.status !== updated.status) {
+        await recordActivity(updated.id, 'STATUS_CHANGED', `Status changed to ${updated.status}`);
+      }
+      if (existing.followUpDate?.getTime() !== updated.followUpDate?.getTime()) {
+        await recordActivity(updated.id, 'FOLLOW_UP_CHANGED', updated.followUpDate ? 'Follow-up date updated' : 'Follow-up cleared');
+      }
       res.json(serializeApplication(updated));
     } catch (err) {
       if (isRecordNotFound(err)) {

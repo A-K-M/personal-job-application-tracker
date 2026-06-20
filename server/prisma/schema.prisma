@@ -37,6 +37,17 @@ model JobApplication {
   updatedAt       DateTime  @updatedAt
 }
 
+model ApplicationActivity {
+  id           String   @id @default(cuid())
+  applicationId String
+  type         String
+  summary      String
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  @@index([applicationId, createdAt])
+}
+
 // Single-user context used by future AI analysis and document generation.
 model Profile {
   id             Int      @id @default(1)

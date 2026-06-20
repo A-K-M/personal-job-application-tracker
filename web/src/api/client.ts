@@ -2,6 +2,8 @@ import axios from 'axios';
 import type {
   Application,
   ApplicationInput,
+  ActionCenter,
+  Activity,
   Dashboard,
   ListParams,
   Profile,
@@ -23,6 +25,16 @@ export async function listApplications(
 
 export async function getDashboard(): Promise<Dashboard> {
   const { data } = await api.get<Dashboard>('/dashboard');
+  return data;
+}
+
+export async function getActionCenter(): Promise<ActionCenter> {
+  const { data } = await api.get<ActionCenter>('/action-center');
+  return data;
+}
+
+export async function getApplicationActivity(id: string): Promise<Activity[]> {
+  const { data } = await api.get<Activity[]>(`/applications/${id}/activity`);
   return data;
 }
 

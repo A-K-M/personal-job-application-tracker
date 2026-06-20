@@ -47,6 +47,7 @@ server/
     routes/
       applications.ts     # CRUD + list query handling
       dashboard.ts        # summary aggregation
+      actionCenter.ts     # urgency-ordered action groups
     lib/
       enums.ts            # allowed values for status/workType/employmentType
       validation.ts       # Zod schemas (create/update)

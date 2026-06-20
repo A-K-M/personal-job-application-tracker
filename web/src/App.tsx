@@ -1,5 +1,6 @@
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { ApplicationDetailPage } from './pages/ApplicationDetailPage';
+import { ActionCenterPage } from './pages/ActionCenterPage';
 import { ApplicationEditPage } from './pages/ApplicationEditPage';
 import { ApplicationNewPage } from './pages/ApplicationNewPage';
 import { ApplicationsListPage } from './pages/ApplicationsListPage';
@@ -26,6 +27,7 @@ export function App() {
             <NavLink to="/applications" end className={navClass}>
               Applications
             </NavLink>
+            <NavLink to="/actions" className={navClass}>Actions</NavLink>
             <NavLink to="/profile" className={navClass}>
               AI Profile
             </NavLink>
@@ -44,6 +46,7 @@ export function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/applications" element={<ApplicationsListPage />} />
+          <Route path="/actions" element={<ActionCenterPage />} />
           <Route path="/applications/new" element={<ApplicationNewPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/sync" element={<SyncPage />} />

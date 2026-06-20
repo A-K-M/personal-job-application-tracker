@@ -67,6 +67,19 @@ export interface Dashboard {
   recent: Application[];
 }
 
+export interface Activity {
+  id: string;
+  type: string;
+  summary: string;
+  createdAt: string;
+}
+
+export interface ActionCenter {
+  followUps: { overdue: Application[]; today: Application[]; upcoming: Application[] };
+  stale: Application[];
+  pendingProposals: number;
+}
+
 // Single-user context consumed by future AI analysis and generation features.
 export interface Profile {
   id: number;
