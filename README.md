@@ -67,9 +67,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 
 ## Getting Started
 
-> Setup commands are finalized after the project is scaffolded (Day 1). The
-> intended workflow:
-
 ### Prerequisites
 - Node.js 18+
 - npm
@@ -117,7 +114,7 @@ REST API under `/api`. See [docs/API.md](docs/API.md) for the full reference.
 In development. Built day-by-day per the
 [design doc](docs/superpowers/specs/2026-06-20-job-application-tracker-design.md):
 
-- [ ] Day 1 — scaffold, model, CRUD API, list + add pages
+- [x] Day 1 — scaffold, model + seed, create/list API, list + add pages
 - [ ] Day 2 — detail + edit + delete, status, validation
 - [ ] Day 3 — dashboard, search/filter, follow-up logic
 - [ ] Day 4 — polish, empty/loading/error states, screenshots

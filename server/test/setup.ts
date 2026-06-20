@@ -1,0 +1,19 @@
+import { execSync } from 'node:child_process';
+import { afterAll, beforeAll, beforeEach } from 'vitest';
+import { prisma } from '../src/lib/prisma';
+
+// Build the test database schema once, then reset rows between tests.
+beforeAll(() => {
+  execSync('npx prisma db push --skip-generate --accept-data-loss', {
+    env: { ...process.env, DATABASE_URL: 'file:./test.db' },
+    stdio: 'ignore',
+  });
+});
+
+beforeEach(async () => {
+  await prisma.jobApplication.deleteMany();
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});

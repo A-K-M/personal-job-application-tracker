@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { listApplications } from '../api/client';
+import { StatusBadge } from '../components/StatusBadge';
+import { formatDate, formatSalary } from '../lib/format';
+import type { Application } from '../lib/types';
+
+export function ApplicationsListPage() {
+  const [apps, setApps] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listApplications()
+      .then(setApps)
+      .catch(() => setError('Could not load applications.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">Applications</h1>
+        <Link
+          to="/applications/new"
+          className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          Add Application
+        </Link>
+      </div>
+
+      {loading && <p className="text-gray-500">Loading…</p>}
+
+      {error && (
+        <p className="rounded bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+      )}
+
+      {!loading && !error && apps.length === 0 && (
+        <div className="rounded border border-dashed border-gray-300 p-10 text-center">
+          <p className="text-gray-600">No applications yet.</p>
+          <Link to="/applications/new" className="text-blue-600 hover:underline">
+            Add your first application
+          </Link>
+        </div>
+      )}
+
+      {!loading && !error && apps.length > 0 && (
+        <div className="overflow-x-auto rounded border border-gray-200">
+          <table className="min-w-full divide-y divide-gray-200 text-sm">
+            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+              <tr>
+                <th className="px-4 py-3">Company</th>
+                <th className="px-4 py-3">Job title</th>
+                <th className="px-4 py-3">Location</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Applied</th>
+                <th className="px-4 py-3">Follow-up</th>
+                <th className="px-4 py-3">Salary</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 bg-white">
+              {apps.map((app) => (
+                <tr key={app.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-900">
+                    <Link
+                      to={`/applications/${app.id}`}
+                      className="hover:text-blue-600"
+                    >
+                      {app.companyName}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">{app.jobTitle}</td>
+                  <td className="px-4 py-3 text-gray-700">{app.location ?? '—'}</td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={app.status} />
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">
+                    {formatDate(app.appliedDate)}
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">
+                    {formatDate(app.followUpDate)}
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">{formatSalary(app)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

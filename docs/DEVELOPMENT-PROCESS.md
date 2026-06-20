@@ -22,8 +22,12 @@ five pages, and captures screenshots.
 of the README/portfolio screenshots (Day 4 deliverable).
 
 **Evidence:**
+- Day 1: created `.claude/launch.json` (web dev server), ran `preview_start`,
+  and verified both the Applications list page (rendering 10 seeded rows with
+  status badges, salary ranges, dates) and the Add Application form via
+  `preview_screenshot`. Used `preview_network` to diagnose a dead-backend 500
+  (API process had been killed; restarted, confirmed 200 + data).
 - Screenshots saved under `docs/screenshots/` (added Day 3–4).
-- _Log entries added as captured._
 
 ---
 
@@ -43,7 +47,12 @@ area and is well suited to test-first.
 **Evidence:**
 - Backend test suites under `server/test/`.
 - `npm test` output.
-- _Log entries added per day._
+- Day 1: red→green cycles for `POST /api/applications` (create + 400 on missing
+  required fields), `GET /api/applications` (empty list, newest-first), the
+  JSON error handler (malformed body), and the frontend `ApplicationForm`
+  (blocks submit + shows error when empty; submits values when filled). Each
+  test was watched failing before implementation. Final: 7 tests passing
+  (5 backend, 2 frontend).
 
 ---
 
@@ -60,7 +69,21 @@ author. Findings are triaged and fixed before the day is signed off.
 - _Log entries added per day._
 
 ### Day 1 review
-_pending_
+
+`cavecrew-reviewer` reviewed the Day 1 source. Findings and resolutions:
+
+- 🔴 GET handler missing try/catch — unhandled rejection if Prisma throws
+  (Express 4 doesn't catch async errors). **Fixed:** `asyncHandler` wrapper +
+  central `errorHandler` middleware; covered by a malformed-body test.
+- 🔴 POST handler missing try/catch — same issue. **Fixed** as above.
+- 🟡 Server doesn't disconnect Prisma on shutdown. **Fixed:** SIGINT/SIGTERM
+  handlers close the server and call `prisma.$disconnect()`.
+- 🟡 `catch (err: any)` in ApplicationNewPage. **Fixed:** `err: unknown` +
+  `axios.isAxiosError` guard.
+- 🟡 `ApplicationInput` typed as `Record<string, unknown>`. **Accepted** for
+  Day 1; tighten later if needed.
+
+Total: 2🔴 3🟡 — both 🔴 and two 🟡 fixed, one 🟡 accepted with rationale.
 
 ### Day 2 review
 _pending_

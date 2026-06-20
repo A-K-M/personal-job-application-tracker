@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// A single job application. Enum-like fields (status, workType, employmentType)
+// are stored as strings and validated by Zod; SQLite has no native enums.
+model JobApplication {
+  id              String    @id @default(cuid())
+  companyName     String
+  jobTitle        String
+  jobUrl          String?
+  location        String?
+  workType        String?
+  employmentType  String?
+  salaryMin       Int?
+  salaryMax       Int?
+  currency        String?
+  status          String
+  appliedDate     DateTime?
+  followUpDate    DateTime?
+  contactName     String?
+  contactEmail    String?
+  contactPhone    String?
+  contactLinkedIn String?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
