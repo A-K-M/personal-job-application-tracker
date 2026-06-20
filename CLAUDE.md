@@ -183,8 +183,30 @@ Do not write obvious comments.
 
 # 8. Testing Rules
 
-Testing is mandatory. The project follows **test-driven development**: write a
-failing test, implement the minimum to pass, then refactor.
+Testing is mandatory.
+
+## TDD Workflow (mandatory)
+
+This project is built with **test-driven development**. Every feature and bug
+fix follows the red → green → refactor cycle. AI agents MUST follow this:
+
+1. **Red** — Write a failing test that describes the desired behavior. Run it
+   and confirm it fails for the expected reason. Do not write implementation
+   code first.
+2. **Green** — Write the minimum implementation needed to make the test pass.
+   Nothing speculative (see §14, Simplicity First).
+3. **Refactor** — Clean up while keeping tests green. Re-run tests after.
+4. Repeat one behavior at a time. Keep each cycle small.
+
+Rules for AI agents:
+
+- Never write production code without a failing test demanding it.
+- Do not weaken, delete, or skip tests to make a suite pass — fix the code.
+- Show the failing-test output (red) before showing the passing output (green)
+  when reporting work.
+- New endpoints, validation rules, and the follow-up logic must have tests
+  before they are wired up.
+- If a change has no reasonable test, say so and explain why before proceeding.
 
 ## Backend
 
