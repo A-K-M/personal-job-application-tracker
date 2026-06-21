@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { recordActivity } from '../lib/activity';
 import { AiNotConfiguredError } from '../lib/ai';
 import { asyncHandler } from '../lib/asyncHandler';
 import { extractFromEmail } from '../lib/emailExtract';
@@ -101,24 +102,50 @@ emailSyncRouter.post(
         .json({ error: 'Proposal is missing a company or job title' });
     }
 
+    const previous =
+      proposal.action === 'update'
+        ? await prisma.jobApplication.findUnique({
+            where: { id: proposal.targetApplicationId! },
+          })
+        : null;
+    if (proposal.action === 'update' && !previous) {
+      return res.status(404).json({ error: 'Target application not found' });
+    }
+
     try {
       // Apply the change and mark the proposal reviewed atomically, so a failure
       // can't leave it pending and re-approvable (which would duplicate work).
       const application = await prisma.$transaction(async (tx) => {
-        const record =
-          proposal.action === 'update'
-            ? await tx.jobApplication.update({
-                where: { id: proposal.targetApplicationId! },
-                data: { status: proposal.proposedStatus ?? undefined },
-              })
-            : await tx.jobApplication.create({
-                data: {
-                  companyName: proposal.company!,
-                  jobTitle: proposal.jobTitle!,
-                  location: proposal.location,
-                  status: proposal.proposedStatus ?? 'APPLIED',
-                },
-              });
+        let record;
+        if (proposal.action === 'update') {
+          record = await tx.jobApplication.update({
+            where: { id: proposal.targetApplicationId! },
+            data: { status: proposal.proposedStatus ?? undefined },
+          });
+          if (previous!.status !== record.status) {
+            await recordActivity(
+              tx,
+              record.id,
+              'STATUS_CHANGED',
+              `Status changed to ${record.status} (from email)`,
+            );
+          }
+        } else {
+          record = await tx.jobApplication.create({
+            data: {
+              companyName: proposal.company!,
+              jobTitle: proposal.jobTitle!,
+              location: proposal.location,
+              status: proposal.proposedStatus ?? 'APPLIED',
+            },
+          });
+          await recordActivity(
+            tx,
+            record.id,
+            'APPLICATION_CREATED',
+            'Application created from email',
+          );
+        }
         await tx.syncProposal.update({
           where: { id: proposal.id },
           data: { state: 'approved' },

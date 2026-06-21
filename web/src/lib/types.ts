@@ -109,6 +109,8 @@ export interface SyncResult {
   fetched: number;
   proposed: number;
   skipped: number;
+  errors: number;
+  errorMessage?: string;
 }
 
 // A reviewable proposal produced by a sync run.

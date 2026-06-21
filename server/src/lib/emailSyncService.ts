@@ -26,6 +26,8 @@ export interface SyncResult {
   fetched: number;
   proposed: number;
   skipped: number;
+  errors: number;
+  errorMessage?: string;
 }
 
 /**
@@ -48,6 +50,8 @@ export async function runSync(deps: SyncDeps): Promise<SyncResult> {
 
   let proposed = 0;
   let skipped = 0;
+  let errors = 0;
+  let errorMessage: string | undefined;
 
   for (const id of ids) {
     if (processed.has(id)) continue;
@@ -57,9 +61,11 @@ export async function runSync(deps: SyncDeps): Promise<SyncResult> {
     let extraction: EmailExtraction;
     try {
       extraction = await deps.extract(message);
-    } catch {
-      // Transient extraction failure — leave unprocessed so a later run retries.
-      skipped += 1;
+    } catch (err) {
+      // Transient extraction failure — leave unprocessed so a later run retries,
+      // and surface the reason instead of silently skipping.
+      errors += 1;
+      errorMessage ??= err instanceof Error ? err.message : String(err);
       continue;
     }
 
@@ -100,5 +106,5 @@ export async function runSync(deps: SyncDeps): Promise<SyncResult> {
     update: { lastSyncedAt: now },
   });
 
-  return { fetched: ids.length, proposed, skipped };
+  return { fetched: ids.length, proposed, skipped, errors, errorMessage };
 }
