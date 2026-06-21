@@ -40,8 +40,11 @@ applicationsRouter.post(
         .status(400)
         .json({ error: 'Validation failed', fields: formatZodError(parsed.error) });
     }
-    const created = await prisma.jobApplication.create({ data: parsed.data });
-    await recordActivity(created.id, 'APPLICATION_CREATED', 'Application created');
+    const created = await prisma.$transaction(async (tx) => {
+      const application = await tx.jobApplication.create({ data: parsed.data });
+      await recordActivity(tx, application.id, 'APPLICATION_CREATED', 'Application created');
+      return application;
+    });
     res.status(201).json(serializeApplication(created));
   }),
 );
@@ -87,26 +90,24 @@ applicationsRouter.put(
       const descriptionChanged =
         parsed.data.jobDescription !== undefined &&
         parsed.data.jobDescription !== existing.jobDescription;
-      const updated = await prisma.jobApplication.update({
-        where: { id: req.params.id },
-        data: {
-          ...parsed.data,
-          ...(descriptionChanged
-            ? {
-                fitScore: null,
-                aiAnalysisJson: null,
-                analysisModel: null,
-                analyzedAt: null,
-              }
-            : {}),
-        },
+      const updated = await prisma.$transaction(async (tx) => {
+        const application = await tx.jobApplication.update({
+          where: { id: req.params.id },
+          data: {
+            ...parsed.data,
+            ...(descriptionChanged ? {
+              fitScore: null, aiAnalysisJson: null, analysisModel: null, analyzedAt: null,
+            } : {}),
+          },
+        });
+        if (existing.status !== application.status) {
+          await recordActivity(tx, application.id, 'STATUS_CHANGED', `Status changed to ${application.status}`);
+        }
+        if (existing.followUpDate?.getTime() !== application.followUpDate?.getTime()) {
+          await recordActivity(tx, application.id, 'FOLLOW_UP_CHANGED', application.followUpDate ? 'Follow-up date updated' : 'Follow-up cleared');
+        }
+        return application;
       });
-      if (existing.status !== updated.status) {
-        await recordActivity(updated.id, 'STATUS_CHANGED', `Status changed to ${updated.status}`);
-      }
-      if (existing.followUpDate?.getTime() !== updated.followUpDate?.getTime()) {
-        await recordActivity(updated.id, 'FOLLOW_UP_CHANGED', updated.followUpDate ? 'Follow-up date updated' : 'Follow-up cleared');
-      }
       res.json(serializeApplication(updated));
     } catch (err) {
       if (isRecordNotFound(err)) {
