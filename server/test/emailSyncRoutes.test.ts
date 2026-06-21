@@ -61,6 +61,11 @@ describe('POST /api/email-sync/proposals/:id/approve', () => {
     const after = await prisma.syncProposal.findUnique({ where: { id: p.id } });
     expect(after?.state).toBe('approved');
     expect(await prisma.jobApplication.count()).toBe(1);
+
+    const events = await prisma.applicationActivity.findMany({
+      where: { applicationId: res.body.id },
+    });
+    expect(events.map((e) => e.type)).toContain('APPLICATION_CREATED');
   });
 
   it('updates an existing application from an update proposal', async () => {
@@ -79,6 +84,11 @@ describe('POST /api/email-sync/proposals/:id/approve', () => {
     expect(res.status).toBe(200);
     expect(res.body.id).toBe(existing.id);
     expect(res.body.status).toBe('TECHNICAL_INTERVIEW');
+
+    const events = await prisma.applicationActivity.findMany({
+      where: { applicationId: existing.id },
+    });
+    expect(events.map((e) => e.type)).toContain('STATUS_CHANGED');
   });
 
   it('returns 409 when the proposal was already reviewed', async () => {

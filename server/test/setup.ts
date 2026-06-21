@@ -12,6 +12,7 @@ beforeAll(() => {
 
 beforeEach(async () => {
   await prisma.profile.deleteMany();
+  await prisma.applicationActivity.deleteMany();
   await prisma.jobApplication.deleteMany();
   await prisma.syncProposal.deleteMany();
   await prisma.processedEmail.deleteMany();

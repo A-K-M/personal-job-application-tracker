@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../lib/asyncHandler';
+import { recordActivity } from '../lib/activity';
 import { prisma } from '../lib/prisma';
 import { isRecordNotFound } from '../lib/prismaErrors';
 import { buildOrderBy, buildWhere } from '../lib/query';
@@ -39,7 +40,11 @@ applicationsRouter.post(
         .status(400)
         .json({ error: 'Validation failed', fields: formatZodError(parsed.error) });
     }
-    const created = await prisma.jobApplication.create({ data: parsed.data });
+    const created = await prisma.$transaction(async (tx) => {
+      const application = await tx.jobApplication.create({ data: parsed.data });
+      await recordActivity(tx, application.id, 'APPLICATION_CREATED', 'Application created');
+      return application;
+    });
     res.status(201).json(serializeApplication(created));
   }),
 );
@@ -57,6 +62,13 @@ applicationsRouter.get(
     res.json(serializeApplication(application));
   }),
 );
+
+applicationsRouter.get('/:id/activity', asyncHandler(async (req, res) => {
+  const activities = await prisma.applicationActivity.findMany({
+    where: { applicationId: req.params.id }, orderBy: { createdAt: 'desc' },
+  });
+  res.json(activities);
+}));
 
 // Update an application (full replace).
 applicationsRouter.put(
@@ -78,19 +90,23 @@ applicationsRouter.put(
       const descriptionChanged =
         parsed.data.jobDescription !== undefined &&
         parsed.data.jobDescription !== existing.jobDescription;
-      const updated = await prisma.jobApplication.update({
-        where: { id: req.params.id },
-        data: {
-          ...parsed.data,
-          ...(descriptionChanged
-            ? {
-                fitScore: null,
-                aiAnalysisJson: null,
-                analysisModel: null,
-                analyzedAt: null,
-              }
-            : {}),
-        },
+      const updated = await prisma.$transaction(async (tx) => {
+        const application = await tx.jobApplication.update({
+          where: { id: req.params.id },
+          data: {
+            ...parsed.data,
+            ...(descriptionChanged ? {
+              fitScore: null, aiAnalysisJson: null, analysisModel: null, analyzedAt: null,
+            } : {}),
+          },
+        });
+        if (existing.status !== application.status) {
+          await recordActivity(tx, application.id, 'STATUS_CHANGED', `Status changed to ${application.status}`);
+        }
+        if (existing.followUpDate?.getTime() !== application.followUpDate?.getTime()) {
+          await recordActivity(tx, application.id, 'FOLLOW_UP_CHANGED', application.followUpDate ? 'Follow-up date updated' : 'Follow-up cleared');
+        }
+        return application;
       });
       res.json(serializeApplication(updated));
     } catch (err) {

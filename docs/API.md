@@ -135,6 +135,14 @@ Summary statistics and follow-up reminders.
 
 ---
 
+## Action Center
+
+### GET `/api/action-center`
+
+Returns urgency-ordered follow-ups (`overdue`, `today`, `upcoming`), active
+applications with no update for 14 days (`stale`), and `pendingProposals` from
+Gmail sync.
+
 ## Applications
 
 ### GET `/api/applications`
@@ -175,6 +183,11 @@ Fetch a single application.
 
 **Response 200** — Application object.
 **Response 404** — not found.
+
+### GET `/api/applications/:id/activity`
+
+Returns append-only application activity, newest first. Each entry has `type`,
+`summary`, optional metadata, and `createdAt`.
 
 ---
 

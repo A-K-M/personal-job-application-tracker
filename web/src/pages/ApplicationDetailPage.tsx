@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   analyzeApplication,
   deleteApplication,
+  getApplicationActivity,
   getApplication,
   updateApplication,
 } from '../api/client';
@@ -12,7 +13,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { STATUSES, humanize } from '../lib/enums';
 import { appToInput } from '../lib/appToInput';
 import { formatDate, formatSalary } from '../lib/format';
-import type { Application, JobFitAnalysis } from '../lib/types';
+import type { Activity, Application, JobFitAnalysis } from '../lib/types';
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -82,6 +83,7 @@ export function ApplicationDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [activity, setActivity] = useState<Activity[]>([]);
 
   useEffect(() => {
     if (!id) return;
@@ -89,6 +91,10 @@ export function ApplicationDetailPage() {
       .then(setApp)
       .catch(() => setError('Could not load this application.'))
       .finally(() => setLoading(false));
+  }, [id]);
+
+  useEffect(() => {
+    if (id) getApplicationActivity(id).then(setActivity).catch(() => undefined);
   }, [id]);
 
   async function handleStatusChange(status: string) {
@@ -267,6 +273,17 @@ export function ApplicationDetailPage() {
           Analyzed {formatDate(app.analyzedAt)} with {app.analysisModel}
         </p>
       )}
+
+      <section className="card mt-8 p-5">
+        <h2 className="text-lg font-semibold text-fg-1">Activity</h2>
+        {activity.length === 0 ? <p className="mt-2 text-sm text-fg-4">No activity yet.</p> : (
+          <ol className="mt-3 space-y-3 border-l border-hairline pl-4">
+            {activity.map((event) => <li key={event.id} className="text-sm text-fg-2">
+              <p>{event.summary}</p><time className="text-xs text-fg-4">{formatDate(event.createdAt)}</time>
+            </li>)}
+          </ol>
+        )}
+      </section>
 
       {confirmDelete && (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/60 backdrop-blur-sm">

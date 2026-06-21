@@ -45,6 +45,7 @@ function renderPage() {
 describe('ApplicationDetailPage delete', () => {
   beforeEach(() => {
     vi.mocked(client.getApplication).mockResolvedValue(app);
+    vi.mocked(client.getApplicationActivity).mockResolvedValue([]);
     vi.mocked(client.deleteApplication).mockResolvedValue();
   });
 

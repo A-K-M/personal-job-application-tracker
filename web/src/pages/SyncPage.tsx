@@ -58,6 +58,13 @@ export function SyncPage() {
           result.proposed === 1 ? '' : 's'
         }, ${result.skipped} skipped.`,
       );
+      if (result.errors > 0) {
+        setError(
+          `${result.errors} email${result.errors === 1 ? '' : 's'} failed: ${
+            result.errorMessage ?? 'unknown error'
+          }`,
+        );
+      }
       await refresh();
     } catch (err) {
       const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;

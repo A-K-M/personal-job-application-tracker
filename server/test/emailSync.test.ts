@@ -59,7 +59,7 @@ describe('runSync', () => {
   it('creates proposals: create when unmatched, update when matched, skips non-job mail', async () => {
     const result = await runSync(deps(['m1', 'm2', 'm3']));
 
-    expect(result).toEqual({ fetched: 3, proposed: 2, skipped: 1 });
+    expect(result).toEqual({ fetched: 3, proposed: 2, skipped: 1, errors: 0 });
 
     const create = await prisma.syncProposal.findFirst({ where: { gmailMessageId: 'm1' } });
     expect(create?.action).toBe('create');
@@ -79,6 +79,25 @@ describe('runSync', () => {
     expect(second.proposed).toBe(0);
     expect(await prisma.processedEmail.count()).toBe(3);
     expect(await prisma.syncProposal.count()).toBe(2);
+  });
+
+  it('surfaces extraction failures as errors and leaves them unprocessed', async () => {
+    const failing = {
+      prisma,
+      listMessageIds: async () => ['m1'],
+      getMessage: async (id: string) => msg(id, `subject ${id}`),
+      extract: async () => {
+        throw new Error('insufficient_quota');
+      },
+    };
+
+    const result = await runSync(failing);
+
+    expect(result.errors).toBe(1);
+    expect(result.errorMessage).toContain('insufficient_quota');
+    expect(result.proposed).toBe(0);
+    // Not marked processed, so a later (funded) run retries it.
+    expect(await prisma.processedEmail.count()).toBe(0);
   });
 
   it('records the sync cursor', async () => {

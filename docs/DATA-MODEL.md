@@ -125,3 +125,8 @@ Enforced by Zod on create and update (MVP spec §10).
 
 Validation failures return HTTP 400 with per-field error messages. See
 [API.md](API.md).
+
+## ApplicationActivity
+
+Append-only history for an application. It records its application id, event
+type, display summary, optional JSON metadata, and creation timestamp.

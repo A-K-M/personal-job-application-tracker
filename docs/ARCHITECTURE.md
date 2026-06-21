@@ -47,6 +47,7 @@ server/
     routes/
       applications.ts     # CRUD + list query handling
       dashboard.ts        # summary aggregation
+      actionCenter.ts     # urgency-ordered action groups
     lib/
       enums.ts            # allowed values for status/workType/employmentType
       validation.ts       # Zod schemas (create/update)
@@ -67,6 +68,9 @@ server/
 - **Validation at the edge.** Every write request body is parsed by a Zod schema
   in `lib/validation.ts`. Invalid input returns HTTP 400 with per-field errors;
   handlers only ever see valid data.
+- **Atomic application history.** Application creates and updates write their
+  corresponding activity events in the same Prisma transaction, so requests
+  cannot leave an application changed without its timeline event.
 - **Pure follow-up logic.** `lib/followup.ts` exposes a pure function
   `followUpStatus(followUpDate, today)` returning
   `'none' | 'upcoming' | 'today' | 'overdue'`. No I/O, trivially unit-tested,
